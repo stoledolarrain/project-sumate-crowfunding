@@ -1,122 +1,104 @@
 const db = require("../dbConnection/connection");
+const HttpError = require("../utils/HttpError");
+const { firmaValida } = require("../utils/firmaWebhook");
+const { GATEWAY_URL, WEBHOOK_SECRET } = require("../config/env");
 
-const pagosPendientes = {};
-
-const GATEWAY_URL = process.env.GATEWAY_URL || "http://localhost:3001";
+const MONTO_MINIMO = 1;
+const MONTO_MAXIMO = 1000000;
 
 exports.crearIntencionPago = async (req, res) => {
-  const { usuario_id, proyecto_id, monto } = req.body;
+  const { proyecto_id } = req.body || {};
+  const monto = Math.round(Number(req.body?.monto) * 100) / 100;
 
-  if (!usuario_id || !proyecto_id || !monto) {
-    return res.status(400).json({ error: "Faltan datos obligatorios" });
+  if (!proyecto_id) throw new HttpError(400, "Faltan datos obligatorios");
+  if (!(monto >= MONTO_MINIMO && monto <= MONTO_MAXIMO)) {
+    throw new HttpError(400, `El monto debe estar entre Bs ${MONTO_MINIMO} y Bs ${MONTO_MAXIMO}`);
   }
 
-  try {
-    console.log(`Iniciando pago de Bs ${monto} en el Gateway...`);
+  const [proyectos] = await db.query(
+    `SELECT id FROM proyectos
+     WHERE id = ? AND estado_aprobacion = 'publicado'
+       AND estado_campana NOT IN ('en_pausa', 'finalizada')`,
+    [proyecto_id]
+  );
+  if (proyectos.length === 0) {
+    throw new HttpError(409, "Esta campaña no está recibiendo donaciones en este momento");
+  }
 
+  let pago;
+  try {
     const response = await fetch(`${GATEWAY_URL}/payments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ monto: parseFloat(monto) }),
+      body: JSON.stringify({ monto }),
+      signal: AbortSignal.timeout(10000),
     });
-
-    if (!response.ok)
-      throw new Error("Error al conectar con la pasarela de pagos");
-
-    const data = await response.json();
-
-    pagosPendientes[data.id] = {
-      usuario_id,
-      proyecto_id,
-      monto,
-      estado: "pendiente",
-    };
-
-    res.json({
-      success: true,
-      payment_id: data.id,
-      qr_url: data.qr,
-    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    pago = await response.json();
   } catch (error) {
-    console.error("Error paymentController:", error);
-    res.status(500).json({ error: error.message });
+    console.error("Error creando el pago en el gateway:", error.message);
+    throw new HttpError(502, "No se pudo conectar con la pasarela de pagos");
   }
+
+  await db.query(
+    "INSERT INTO pagos (id, usuario_id, proyecto_id, monto) VALUES (?, ?, ?, ?)",
+    [pago.id, req.usuario.id, proyectos[0].id, monto]
+  );
+
+  res.status(201).json({ payment_id: pago.id, qr_url: pago.qr });
 };
 
-exports.consultarEstado = (req, res) => {
-  const { id } = req.params;
-  const pago = pagosPendientes[id];
-
-  if (!pago) {
-    return res.status(404).json({ error: "Pago no encontrado o expirado" });
-  }
-
-  res.json({
-    id: id,
-    estado: pago.estado,
-    monto: pago.monto,
-  });
+exports.consultarEstado = async (req, res) => {
+  const [pagos] = await db.query(
+    "SELECT id, estado, monto FROM pagos WHERE id = ? AND usuario_id = ?",
+    [req.params.id, req.usuario.id]
+  );
+  if (pagos.length === 0) throw new HttpError(404, "Pago no encontrado");
+  res.json(pagos[0]);
 };
 
 exports.recibirWebhook = async (req, res) => {
-  const { id, fechaPago } = req.body;
-
-  console.log(`Webhook recibido para pago ID: ${id}`);
-
-  const pago = pagosPendientes[id];
-
-  if (!pago) {
-    console.log("Pago no encontrado");
-    return res.status(404).json({ error: "Pago desconocido" });
+  if (!firmaValida(req.get("X-Signature"), req.rawBody, WEBHOOK_SECRET)) {
+    throw new HttpError(401, "Firma inválida");
   }
 
-  if (pago.estado === "confirmado") {
-    return res.json({ message: "Pago ya procesado anteriormente" });
-  }
+  const { id, monto } = req.body;
 
-  try {
-    const sqlDonacion =
-      "INSERT INTO donaciones (usuario_id, proyecto_id, monto) VALUES (?, ?, ?)";
-    await db.query(sqlDonacion, [
-      pago.usuario_id,
-      pago.proyecto_id,
-      pago.monto,
-    ]);
+  const procesado = await db.transaccion(async (conn) => {
+    // El bloqueo hace que dos avisos simultáneos del mismo pago se procesen en
+    // orden: el segundo ya lo encuentra confirmado.
+    const [pagos] = await conn.query("SELECT * FROM pagos WHERE id = ? FOR UPDATE", [id]);
+    const pago = pagos[0];
 
-    const sqlProyecto =
-      "UPDATE proyectos SET monto_recaudado = monto_recaudado + ? WHERE id = ?";
-    await db.query(sqlProyecto, [pago.monto, pago.proyecto_id]);
-
-    pago.estado = "confirmado";
-    pago.fechaConfirmacion = fechaPago;
-
-    const sqlCheck =
-      "SELECT monto_recaudado, meta_financiera FROM proyectos WHERE id = ?";
-    const [rows] = await db.query(sqlCheck, [pago.proyecto_id]);
-
-    if (rows.length > 0) {
-      const proyecto = rows[0];
-      const recaudado = parseFloat(proyecto.monto_recaudado);
-      const meta = parseFloat(proyecto.meta_financiera);
-
-      if (recaudado >= meta) {
-        console.log(
-          `🎉 ¡Proyecto ${pago.proyecto_id} alcanzó la meta! Cerrando campaña...`
-        );
-        await db.query(
-          "UPDATE proyectos SET estado_campana = 'finalizada' WHERE id = ?",
-          [pago.proyecto_id]
-        );
-      }
+    if (!pago) throw new HttpError(404, "Pago desconocido");
+    if (pago.estado === "confirmado") return false;
+    if (Number(monto) !== Number(pago.monto)) {
+      throw new HttpError(409, "El monto no coincide con el pago registrado");
     }
 
-    console.log("Donación registrada y proyecto actualizado exitosamente");
+    // El proyecto se actualiza antes de insertar la donación: así se toma de
+    // entrada el bloqueo exclusivo y dos donaciones al mismo proyecto no se
+    // bloquean entre sí. MySQL evalúa las asignaciones de izquierda a derecha,
+    // por lo que la segunda ya usa el monto actualizado.
+    await conn.query(
+      `UPDATE proyectos
+       SET monto_recaudado = monto_recaudado + ?,
+           estado_campana = IF(monto_recaudado >= meta_financiera, 'finalizada', estado_campana)
+       WHERE id = ?`,
+      [pago.monto, pago.proyecto_id]
+    );
+    await conn.query(
+      "INSERT INTO donaciones (usuario_id, proyecto_id, monto, pago_id) VALUES (?, ?, ?, ?)",
+      [pago.usuario_id, pago.proyecto_id, pago.monto, pago.id]
+    );
+    await conn.query(
+      "UPDATE pagos SET estado = 'confirmado', confirmado_en = NOW() WHERE id = ?",
+      [pago.id]
+    );
+    return true;
+  });
 
-    res.json({ success: true, message: "Donación registrada correctamente" });
-  } catch (error) {
-    console.error("Error guardando en BD:", error);
-    res
-      .status(500)
-      .json({ error: "Error interno al guardar en base de datos" });
-  }
+  res.json({
+    message: procesado ? "Donación registrada correctamente" : "Pago ya procesado anteriormente",
+  });
 };

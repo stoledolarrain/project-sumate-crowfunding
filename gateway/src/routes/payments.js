@@ -1,18 +1,23 @@
 import { Router } from 'express';
-import { v4 as uuid } from 'uuid';
+import { randomUUID } from 'crypto';
 import QRCode from 'qrcode';
 import { getPool } from '../db.js';
+import { notificarPago } from '../webhook.js';
 
 const router = Router();
+
+// La app principal cuenta con este plazo para saber cuándo un pago pendiente ya
+// no puede confirmarse (MINUTOS_PAGO_EN_CURSO en projectController.js).
+const MINUTOS_VIGENCIA = 15;
 
 // Crear pago
 router.post('/', async (req, res) => {
   try {
     const { monto } = req.body;
-    if (monto == null) {
-      return res.status(400).json({ error: 'monto es requerido' });
+    if (typeof monto !== 'number' || !(monto > 0)) {
+      return res.status(400).json({ error: 'monto debe ser un número mayor a 0' });
     }
-    const id = uuid();
+    const id = randomUUID();
     const fechaRegistro = new Date();
     const estado = 'PENDING';
 
@@ -41,34 +46,26 @@ router.post('/', async (req, res) => {
 router.post('/:id/confirm', async (req, res) => {
   try {
     const { id } = req.params;
-    const fechaPago = new Date();
-    const estado = 'CONFIRMED';
-    console.log(`Confirmando pago ${id} a las ${fechaPago.toISOString()}`);
-
     const pool = getPool();
-    const [result] = await pool.query('UPDATE pagos SET estado=?, fechaPago=? WHERE id=?', [estado, formatDateTime(fechaPago), id]);
-
-    if (result.affectedRows === 0) {
+    const pago = await fetchById(pool, id);
+    if (!pago) {
       return res.status(404).json({ error: 'Pago no encontrado' });
     }
-
-    const confirmationHookEndpoint = process.env.CONFIRMATION_HOOK_ENDPOINT || '';
-    if (confirmationHookEndpoint) {
-      const pago = { id, fechaPago };
-      console.log(`Notificando hook de confirmación en ${confirmationHookEndpoint} para pago ${id}`);
-      const response = await fetch(confirmationHookEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(pago)
-      });
-      if (!response.ok) {
-        const error = await response.text();
-        console.error(`Error notificando hook de confirmación: HTTP ${response.status} ${error}`);
-      }
+    if (pago.estado === 'PENDING' && estaVencido(pago)) {
+      return res.status(410).json({ error: 'El pago expiró. Genera un nuevo código.' });
     }
 
-    const pago = await fetchById(pool, id);
-    res.json(pago);
+    // Solo la petición que cambia el estado envía el aviso
+    const [result] = await pool.query(
+      "UPDATE pagos SET estado = 'CONFIRMED', fechaPago = ? WHERE id = ? AND estado = 'PENDING'",
+      [formatDateTime(new Date()), id]
+    );
+    const confirmado = await fetchById(pool, id);
+    if (result.affectedRows > 0) {
+      await notificarPago(confirmado);
+    }
+
+    res.json(confirmado);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error confirmando pago' });
@@ -112,6 +109,10 @@ router.get('/qr/:id', async (req, res) => {
   }
 });
 
+function estaVencido(pago) {
+  return Date.now() - new Date(pago.fechaRegistro).getTime() > MINUTOS_VIGENCIA * 60 * 1000;
+}
+
 function formatDateTime(date) {
   // YYYY-MM-DD HH:MM:SS
   const pad = (n) => n.toString().padStart(2, '0');
@@ -130,8 +131,7 @@ function deserialize(row) {
     fechaRegistro: row.fechaRegistro,
     monto: Number(row.monto),
     estado: row.estado,
-    fechaPago: row.fechaPago,
-    identifier: row.identifier
+    fechaPago: row.fechaPago
   };
 }
 

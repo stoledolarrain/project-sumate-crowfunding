@@ -1,39 +1,129 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Escanear QR - Sumate</title>
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
-    <link rel="stylesheet" href="css/cobro-css/cobro.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pagar con QR | Súmate</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
 
-    <div class="main-container">
-        
-        <div class="card-qr">
-            <h1 class="titulo">Pagar</h1>
-            
-            <div class="qr-container">
-                <img id="qrImage" src="img/loading-qr.gif" alt="Cargando QR..." class="imagen-qr">
-            </div>
-
-            <div class="info-monto">
-                <p class="etiqueta">Monto a Pagar:</p>
-                <h2 id="montoDisplay" class="precio">Bs 0.00</h2>
-            </div>
-
-            <p class="instrucciones">
-                Abre tu aplicación bancaria y escanea este código para confirmar la donación.
-            </p>
-
-            <a href="#" id="btnVolver" class="boton-volver">Cancelar / Volver</a>
-
-            <button id="btnConfirmarPago" style="display: none;">Confirmar</button>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <link rel="stylesheet" href="css/cobro-css/cobro.css" />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header class="header header--enhanced">
+      <div class="header-container">
+        <div class="logo-sumate-header">
+          <a href="index.html" class="brand-link" aria-label="Súmate Inicio">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+            <span class="brand-text">
+              <span class="brand-name">Súmate</span>
+              <span class="brand-tagline">Crowdfunding</span>
+            </span>
+          </a>
         </div>
 
-    </div>
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
 
+        <nav class="navbar-container" id="navMenu" aria-label="Navegación principal">
+          <ul id="navLinks">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+          </ul>
+          <div class="header-actions" id="navActions"></div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="qr-main">
+      <section class="qr-section">
+        <div class="section-container">
+          <div class="qr-wrapper">
+            <p class="step-indicator">Paso 2 de 2 · Pagar con QR</p>
+
+            <div class="card-qr">
+              <div class="qr-header">
+                <h1 class="titulo">Escanea el código QR</h1>
+                <p class="project-ref" id="projectRef">Generando orden de donación...</p>
+              </div>
+
+              <div class="info-monto">
+                <span class="etiqueta">Monto a aportar</span>
+                <strong id="montoDisplay" class="precio">Bs 0.00</strong>
+              </div>
+
+              <!-- Contenedor del QR / Loading / Éxito -->
+              <div class="qr-stage" id="qrStage">
+                <div class="qr-loader" id="qrLoader">
+                  <div class="spinner"></div>
+                  <span>Generando código QR...</span>
+                </div>
+                <img
+                  id="qrImage"
+                  src=""
+                  alt="Código QR para pago"
+                  class="imagen-qr hidden"
+                />
+              </div>
+
+              <!-- Estado de verificación -->
+              <div class="status-pill" id="statusPill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="statusText">Esperando confirmación del pago...</span>
+              </div>
+
+              <!-- Código de pago para pruebas / ingreso manual -->
+              <div class="payment-code-box hidden" id="paymentCodeBox">
+                <span class="code-label">Código de pago</span>
+                <div class="code-row">
+                  <code id="paymentIdText"></code>
+                  <button type="button" class="btn-copy-code" id="btnCopyCode">
+                    Copiar
+                  </button>
+                </div>
+              </div>
+
+              <p class="instrucciones" id="instruccionesText">
+                Abre tu aplicación bancaria o billetera móvil y escanea este código QR. Esta pantalla se actualizará automáticamente al confirmarse el pago.
+              </p>
+
+              <div id="qrError" class="qr-alert hidden" role="alert"></div>
+
+              <div class="qr-actions">
+                <a href="#" id="btnVolver" class="boton-volver">Cambiar monto</a>
+                <a href="projects-lists.html" id="btnVerProyecto" class="boton-proyecto hidden">
+                  Volver al proyecto
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="section-container">
+        <div class="footer-bottom" style="padding-top: 0;">
+          <p>© 2026 Súmate Crowdfunding. Todos los derechos reservados.</p>
+          <p>Confirmación automática de pagos QR.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/cobro.js"></script>
-</body>
+  </body>
 </html>

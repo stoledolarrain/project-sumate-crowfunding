@@ -1,41 +1,129 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis Favoritos - Sumate</title>
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
-    
-    <link rel="stylesheet" href="css/header.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="/css/favoritos-css/favoritos.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis Favoritos | Súmate</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
 
-    <header class="header">
-        <div class="header-container">
-            <div class="logo-sumate-header">
-                <img src="img/logos/sumateLogox3125.png" alt="Logo de Sumate">
-            </div>
-            <nav class="navbar-container">
-                <ul>
-                    <li><a href="projects-lists.html">Volver a Proyectos</a></li>
-                    <li id="user-name" class="user-name">Hola, Usuario</li>
-                </ul>
-            </nav>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <link rel="stylesheet" href="css/favoritos-css/favoritos.css" />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header class="header header--enhanced">
+      <div class="header-container">
+        <div class="logo-sumate-header">
+          <a href="index.html" class="brand-link" aria-label="Súmate Inicio">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+            <span class="brand-text">
+              <span class="brand-name">Súmate</span>
+              <span class="brand-tagline">Crowdfunding</span>
+            </span>
+          </a>
         </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="navbar-container" id="navMenu" aria-label="Navegación principal">
+          <ul id="navLinks">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+          </ul>
+          <div class="header-actions" id="navActions"></div>
+        </nav>
+      </div>
     </header>
 
-    <div class="container">
-        <div class="page-header">
-            <h1 class="page-title">Mis Favoritos</h1>
+    <main class="favorites-main">
+      <!-- CABECERA -->
+      <section class="favorites-hero">
+        <div class="section-container">
+          <div class="favorites-hero-row">
+            <div>
+              <h1 class="favorites-title">Mis Favoritos</h1>
+              <p class="favorites-subtitle">
+                Campañas que guardaste para seguir su avance o apoyar más adelante.
+              </p>
+            </div>
+            <a href="projects-lists.html" class="btn-explore-more">
+              Explorar Proyectos
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTADO -->
+      <section class="favorites-section">
+        <div class="section-container">
+          <p class="favorites-count" id="favoritesCount">Cargando tus favoritos...</p>
+
+          <div class="favorites-grid" id="favoritesContainer">
+            <div class="fav-skeleton"></div>
+            <div class="fav-skeleton"></div>
+            <div class="fav-skeleton"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="section-container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-brand-head">
+              <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+              <span>Súmate</span>
+            </div>
+            <p>
+              Plataforma de crowdfunding diseñada para conectar la solidaridad
+              con causas reales de nuestra comunidad.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Plataforma</h4>
+            <ul>
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+              <li><a href="my-projects.html">Mis Proyectos</a></li>
+              <li><a href="favoritos.html">Favoritos</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Categorías</h4>
+            <ul>
+              <li><a href="projects-lists.html?categoria=2">Social</a></li>
+              <li><a href="projects-lists.html?categoria=3">Salud</a></li>
+              <li><a href="projects-lists.html?categoria=1">Tecnología</a></li>
+              <li><a href="projects-lists.html?categoria=4">Arte y Cultura</a></li>
+              <li><a href="projects-lists.html?categoria=5">Negocios</a></li>
+            </ul>
+          </div>
         </div>
 
-        <div class="projects-grid" id="favoritesContainer">
-            <p class="loading-msg">Cargando tus favoritos...</p>
+        <div class="footer-bottom">
+          <p>© 2026 Súmate Crowdfunding. Todos los derechos reservados.</p>
+          <p>Hecho para impulsar causas con impacto real.</p>
         </div>
-    </div>
+      </div>
+    </footer>
 
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/favoritos.js"></script>
-</body>
+  </body>
 </html>

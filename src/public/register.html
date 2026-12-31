@@ -1,36 +1,141 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
-    <link rel="stylesheet" href="css/register-css/register-style.css" />
-    <title>Registro - Sumate</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <title>Crear Cuenta | Súmate</title>
   </head>
-  <body>
-    <form class="register-form" id="registerForm">
-      <img
-        src="img/logos/sumateLogox3125.png"
-        alt="logo Sumate"
-        class="logo-sumate"
-      />
-      <h1 class="register-title">Registrarse</h1>
+  <body class="auth-body">
+    <div class="auth-layout">
+      <!-- Panel visual izquierdo -->
+      <aside class="auth-aside auth-aside--register">
+        <a href="index.html" class="aside-brand">
+          <span class="aside-logo-wrap">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+          </span>
+          <span class="aside-brand-name">Súmate</span>
+        </a>
 
-      <input type="text" id="name" placeholder="Nombre Completo" />
-      <small id="errorName"></small>
-      <input type="email" id="email" placeholder="Correo Electrónico" />
-      <small id="errorEmail"></small>
-      <input type="password" id="password" placeholder="Contraseña" />
-      <small id="errorPassword"></small>
-      <button type="submit">Registrarse</button>
+        <div class="aside-copy">
+          <h2>Empieza tu campaña o apoya una causa hoy.</h2>
+          <p>
+            Con tu cuenta puedes publicar proyectos, recibir donaciones por QR y
+            hacer seguimiento de cada avance en tiempo real.
+          </p>
+        </div>
 
-      <div id="mensajeGlobal" style="margin-top: 15px; font-weight: bold"></div>
+        <p class="aside-footer">© 2026 Súmate Crowdfunding</p>
+      </aside>
 
-      <p class="message">
-        Ya tienes una cuenta?<br />
-        <a href="login.html">Inicia Sesión Aquí</a>
-      </p>
-    </form>
+      <!-- Formulario -->
+      <main class="auth-main">
+        <div class="auth-topbar">
+          <a href="index.html" class="auth-back-link">Volver al inicio</a>
+          <a href="projects-lists.html" class="auth-back-link">Ver proyectos</a>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-header">
+            <a href="index.html" class="auth-logo-mobile">
+              <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+              <span>Súmate</span>
+            </a>
+            <h1 class="auth-title">Crear cuenta</h1>
+            <p class="auth-subtitle">
+              Completa tus datos para registrarte en Súmate.
+            </p>
+          </div>
+
+          <form class="auth-form" id="registerForm" novalidate>
+            <div class="form-group">
+              <label for="name" class="form-label">Nombre completo</label>
+              <input
+                type="text"
+                id="name"
+                class="form-input"
+                placeholder="Ej: María Pérez"
+                autocomplete="name"
+                required
+              />
+              <small id="errorName" class="field-error"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="email" class="form-label">Correo electrónico</label>
+              <input
+                type="email"
+                id="email"
+                class="form-input"
+                placeholder="tu@correo.com"
+                autocomplete="email"
+                required
+              />
+              <small id="errorEmail" class="field-error"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="password" class="form-label">Contraseña</label>
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  class="form-input form-input--password"
+                  placeholder="Mínimo 6 caracteres"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass-btn"
+                  data-toggle-password="password"
+                >
+                  Mostrar
+                </button>
+              </div>
+              <small id="errorPassword" class="field-error"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword" class="form-label"
+                >Confirmar contraseña</label
+              >
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  class="form-input form-input--password"
+                  placeholder="Repite tu contraseña"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass-btn"
+                  data-toggle-password="confirmPassword"
+                >
+                  Mostrar
+                </button>
+              </div>
+              <small id="errorConfirmPassword" class="field-error"></small>
+            </div>
+
+            <div id="mensajeGlobal" class="auth-alert" role="alert"></div>
+
+            <button type="submit" id="btnSubmit" class="btn-auth-submit">
+              Registrarse
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            ¿Ya tienes una cuenta?
+            <a href="login.html">Inicia sesión</a>
+          </p>
+        </div>
+      </main>
+    </div>
 
     <script src="js/register.js"></script>
   </body>

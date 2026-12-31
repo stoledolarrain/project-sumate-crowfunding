@@ -1,57 +1,149 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis Proyectos - Sumate</title>
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
-    
-    <link rel="stylesheet" href="css/header.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/my-projects-css/my-projects.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis Proyectos | Súmate</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
 
-    <header class="header">
-        <div class="header-container">
-            <div class="logo-sumate-header">
-                <img src="img/logos/sumateLogox3125.png" alt="Logo">
-            </div>
-            <nav class="navbar-container">
-                <ul>
-                    <li><a href="projects-lists.html">Volver a la Lista</a></li>
-                    <li id="user-name" class="user-name">Hola, Usuario</li>
-                </ul>
-            </nav>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <link rel="stylesheet" href="css/my-projects-css/my-projects.css" />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header class="header header--enhanced">
+      <div class="header-container">
+        <div class="logo-sumate-header">
+          <a href="index.html" class="brand-link" aria-label="Súmate Inicio">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+            <span class="brand-text">
+              <span class="brand-name">Súmate</span>
+              <span class="brand-tagline">Crowdfunding</span>
+            </span>
+          </a>
         </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="navbar-container" id="navMenu" aria-label="Navegación principal">
+          <ul id="navLinks">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+          </ul>
+          <div class="header-actions" id="navActions"></div>
+        </nav>
+      </div>
     </header>
 
-    <div class="container">
-        <div class="page-header">
-            <h1 class="page-title">Mis Proyectos</h1>
-            <a href="crear-project.html" class="btn-create">Crear Nuevo</a>
-        </div>
+    <main class="my-projects-main">
+      <!-- CABECERA -->
+      <section class="mp-hero">
+        <div class="section-container">
+          <div class="mp-hero-row">
+            <div>
+              <h1 class="mp-title">Mis Proyectos</h1>
+              <p class="mp-subtitle">
+                Administra tus campañas, revisa su aprobación y controla su estado.
+              </p>
+            </div>
+            <a href="crear-project.html" class="btn-mp-create">Crear Campaña</a>
+          </div>
 
-        <div class="table-responsive">
-            <table class="projects-table">
-                <thead>
-                    <tr>
-                        <th>Título</th>
-                        <th>Estado Aprobación</th>
-                        <th>Estado Campaña</th>
-                        <th>Recaudado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="myProjectsBody">
-                    <tr>
-                        <td colspan="5" class="loading-cell">Cargando tus proyectos...</td>
-                    </tr>
-                </tbody>
-            </table>
+          <div class="mp-filter-chips" id="statusFilterChips" role="tablist" aria-label="Filtrar por estado">
+            <button type="button" class="mp-chip is-active" data-status="todos">Todos</button>
+            <button type="button" class="mp-chip" data-status="publicado">Publicados</button>
+            <button type="button" class="mp-chip" data-status="en_revision">En revisión</button>
+            <button type="button" class="mp-chip" data-status="pendientes">Borrador / Observado</button>
+            <button type="button" class="mp-chip" data-status="rechazado">Rechazados</button>
+          </div>
         </div>
+      </section>
+
+      <!-- LISTADO DE PROYECTOS DEL USUARIO -->
+      <section class="mp-section">
+        <div class="section-container">
+          <div id="mpFeedback" class="mp-feedback hidden" role="alert"></div>
+          <p class="mp-count" id="mpCount">Cargando tus proyectos...</p>
+
+          <div class="mp-list" id="myProjectsList">
+            <div class="mp-skeleton"></div>
+            <div class="mp-skeleton"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN PARA ELIMINAR -->
+    <div class="modal-backdrop hidden" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-card">
+        <h2 id="deleteModalTitle" class="modal-title">Eliminar proyecto</h2>
+        <p class="modal-text" id="deleteModalText">
+          ¿Seguro que deseas eliminar este proyecto? Esta acción no se puede deshacer.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" id="btnCancelDelete">Cancelar</button>
+          <button type="button" class="btn-modal-danger" id="btnConfirmDelete">Eliminar</button>
+        </div>
+      </div>
     </div>
 
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="section-container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-brand-head">
+              <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+              <span>Súmate</span>
+            </div>
+            <p>
+              Plataforma de crowdfunding diseñada para conectar la solidaridad
+              con causas reales de nuestra comunidad.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Plataforma</h4>
+            <ul>
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+              <li><a href="my-projects.html">Mis Proyectos</a></li>
+              <li><a href="favoritos.html">Favoritos</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Categorías</h4>
+            <ul>
+              <li><a href="projects-lists.html?categoria=2">Social</a></li>
+              <li><a href="projects-lists.html?categoria=3">Salud</a></li>
+              <li><a href="projects-lists.html?categoria=1">Tecnología</a></li>
+              <li><a href="projects-lists.html?categoria=4">Arte y Cultura</a></li>
+              <li><a href="projects-lists.html?categoria=5">Negocios</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>© 2026 Súmate Crowdfunding. Todos los derechos reservados.</p>
+          <p>Hecho para impulsar causas con impacto real.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/my-projects.js"></script>
-</body>
+  </body>
 </html>

@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import paymentsRouter from './routes/payments.js';
 import { initDB } from './db.js';
+import { iniciarReintentos } from './webhook.js';
 
 dotenv.config();
 
@@ -30,6 +31,7 @@ app.get('/', (req, res) => {
 async function start() {
   try {
     await initDB();
+    iniciarReintentos();
     app.listen(PORT, () => {
       console.log(`Servidor escuchando en puerto ${PORT}`);
     });

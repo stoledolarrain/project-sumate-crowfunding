@@ -12,16 +12,17 @@ npm install
 ```
 
 ## Variables de entorno
-Duplicar `.env.example` en `.env` y ajustar credenciales:
+Crear un archivo `.env` y ajustar credenciales:
 ```
-PORT=3000
+PORT=3001
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=secret
-DB_NAME=payments_db
-PUBLIC_URL=http://localhost:3000
-CONFIRMATION_HOOK_ENDPOINT=http://localhost:3001/api/pago/confirmar
+DB_NAME=gateway
+PUBLIC_URL=http://localhost:3001/
+CONFIRMATION_HOOK_ENDPOINT=http://localhost:3000/api/pagos/webhook
+WEBHOOK_SECRET=el-mismo-valor-que-usa-la-aplicacion
 ```
 
 ## Inicializar base de datos
@@ -52,11 +53,8 @@ Respuesta 201:
 ```json
 {
   "id": "uuid",
-  "fechaRegistro": "2025-11-29T12:34:56.000Z",
-  "monto": 123.45,
   "estado": "PENDING",
-  "fechaPago": null,
-  "paymentUrl": "http://localhost:3000/pay.html?id=uuid"
+  "qr": "http://localhost:3001/payments/qr/uuid"
 }
 ```
 
@@ -74,7 +72,11 @@ Respuesta 200:
 }
 ```
 
-Ejecuta un POST al `CONFIRMATION_HOOK_ENDPOINT` con el pago confirmado.
+Respuesta 410 si el pago tiene más de 15 minutos.
+
+Al confirmar se envía un POST al `CONFIRMATION_HOOK_ENDPOINT` con `{ id, monto, fechaPago }` y la cabecera
+`X-Signature: t=<unix>,v1=<firma>`, donde la firma es el HMAC-SHA256 de `<unix>.<cuerpo>` con `WEBHOOK_SECRET`.
+Si el aviso falla, se reintenta cada 15 segundos. Las respuestas 404 y 409 se consideran definitivas.
 
 ### Obtener pago por ID
 `GET /payments/:id`
@@ -98,7 +100,7 @@ Se permite cualquier origen (`*`).
 ## Archivos estáticos
 Servidos desde `public/`. 
 - Raíz (`/`) muestra `index.html`
-- `/pay.html?id=<uuid>` página de confirmación de pago
+- `/?id=<uuid>` abre directamente ese pago
 
 ## Notas
 - `monto` se almacena como DECIMAL(10,2). Se devuelve como número.

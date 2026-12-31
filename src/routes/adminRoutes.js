@@ -1,10 +1,13 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const adminController = require('../controllers/adminController');
+const adminController = require("../controllers/adminController");
+const { requiereAdmin } = require("../middlewares/auth");
 
-router.get('/usuarios', adminController.listarAdmins); 
-router.post('/usuarios', adminController.crearAdmin); 
-router.put('/usuarios/:id', adminController.editarAdmin);
-router.delete('/usuarios/:id', adminController.eliminarAdmin); 
+router.use(requiereAdmin);
+
+router.get("/usuarios", adminController.listarAdmins);
+router.post("/usuarios", adminController.crearAdmin);
+router.put("/usuarios/:id", adminController.editarAdmin);
+router.delete("/usuarios/:id", adminController.eliminarAdmin);
 
 module.exports = router;

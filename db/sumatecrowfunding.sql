@@ -1,3 +1,6 @@
+-- Sin esto, el cliente de MySQL guarda mal los acentos de este archivo.
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS sumatecrowfunding;
 USE sumatecrowfunding;
 
@@ -62,22 +65,37 @@ CREATE TABLE favoritos (
 );
 
 -- Tabla de Donaciones
+CREATE TABLE pagos (
+    id CHAR(36) PRIMARY KEY, -- UUID asignado por el gateway
+    usuario_id INT NOT NULL,
+    proyecto_id INT NOT NULL,
+    monto DECIMAL(10, 2) NOT NULL,
+    estado ENUM('pendiente', 'confirmado') NOT NULL DEFAULT 'pendiente',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    confirmado_en DATETIME NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+    FOREIGN KEY (proyecto_id) REFERENCES proyectos(id)
+);
+
 CREATE TABLE donaciones (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,
     proyecto_id INT NOT NULL,
     monto DECIMAL(10, 2) NOT NULL,
     fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+    pago_id CHAR(36) NULL UNIQUE,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
-    FOREIGN KEY (proyecto_id) REFERENCES proyectos(id)
+    FOREIGN KEY (proyecto_id) REFERENCES proyectos(id),
+    FOREIGN KEY (pago_id) REFERENCES pagos(id)
 );
 
 
 -- Datos de prueba
 
+-- La contraseña de ambas cuentas es 123456 (hash bcrypt)
 INSERT INTO usuarios (nombre_completo, email, password, rol, es_valido) VALUES 
-('Admin', 'admin@sumate.com', '123456', 'admin', 1),
-('Jose Carlos', 'jcgm@crowfunding.com', '123456', 'usuario', 1);
+('Admin', 'admin@sumate.com', '$2b$10$5ULIeROhzSavKkoSWrG81..mC9QXvYO6SnW1sSNIcobDxoD5fTUqq', 'admin', 1),
+('Jose Carlos', 'jcgm@crowfunding.com', '$2b$10$5ULIeROhzSavKkoSWrG81..mC9QXvYO6SnW1sSNIcobDxoD5fTUqq', 'usuario', 1);
 
 -- 1. Refugio Huella Animal
 INSERT INTO proyectos (usuario_id, categoria_id, titulo, descripcion, meta_financiera, monto_recaudado, fecha_limite, estado_aprobacion, estado_campana, imagen_url, imagen2_url, imagen3_url, imagen4_url) VALUES 

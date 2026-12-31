@@ -1,86 +1,303 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Proyecto - Sumate</title>
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
-    
-    <link rel="stylesheet" href="css/crear-project.css/crear-project.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editar Campaña | Súmate</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
 
-    <div class="main-container">
-        <form id="formCrearProyecto" class="project-form">
-            <div class="form-header">
-                <img src="img/logos/sumateLogox3125.png" alt="logo Sumate" class="logo-sumate"/>
-                <h1 class="project-title">Editar Campaña</h1>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <link rel="stylesheet" href="css/crear-project.css/crear-project.css" />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header class="header header--enhanced">
+      <div class="header-container">
+        <div class="logo-sumate-header">
+          <a href="index.html" class="brand-link" aria-label="Súmate Inicio">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+            <span class="brand-text">
+              <span class="brand-name">Súmate</span>
+              <span class="brand-tagline">Crowdfunding</span>
+            </span>
+          </a>
+        </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="navbar-container" id="navMenu" aria-label="Navegación principal">
+          <ul id="navLinks">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+          </ul>
+          <div class="header-actions" id="navActions"></div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="form-main">
+      <!-- CABECERA -->
+      <section class="form-hero">
+        <div class="section-container">
+          <div class="form-hero-inner">
+            <nav class="form-breadcrumb" aria-label="Ruta de navegación">
+              <a href="my-projects.html">Mis Proyectos</a>
+              <span aria-hidden="true">/</span>
+              <span>Editar campaña</span>
+            </nav>
+            <h1 class="form-page-title">Editar campaña</h1>
+            <p class="form-page-subtitle">
+              Actualiza los datos o fotografías de tu proyecto. Al guardar se enviará nuevamente a revisión.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FORMULARIO -->
+      <section class="form-section-wrap">
+        <div class="section-container">
+          <form id="formEditarProyecto" class="project-form" novalidate>
+            <div id="obsBanner" class="obs-banner hidden">
+              <strong>Observación de revisión:</strong>
+              <span id="obsBannerText"></span>
             </div>
 
-            <div class="form-section">
-                <label>Título del Proyecto</label>
-                <input type="text" id="titulo" name="titulo" placeholder="Ej: Refugio Huellitas" required>
-            </div>
+            <!-- 1. Información general -->
+            <div class="form-block">
+              <div class="form-block-header">
+                <h2>Información general</h2>
+                <p>Revisa el título, la categoría, la meta y la fecha límite.</p>
+              </div>
 
-            <div class="form-row">
-                <div class="form-section half">
-                    <label>Categoría</label>
-                    <select id="categoria_id" name="categoria_id">
-                        <option value="1">Tecnología</option>
-                        <option value="2">Social</option>
-                        <option value="3">Salud</option>
-                        <option value="4">Arte</option>
-                        <option value="5">Negocios</option>
-                    </select>
+              <div class="form-field">
+                <label for="titulo">Título del proyecto</label>
+                <input
+                  type="text"
+                  id="titulo"
+                  name="titulo"
+                  maxlength="150"
+                  placeholder="Ej: Refugio Huellitas"
+                  required
+                />
+                <small id="errorTitulo" class="field-error"></small>
+              </div>
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="categoria_id">Categoría</label>
+                  <select id="categoria_id" name="categoria_id" required>
+                    <option value="2">Social</option>
+                    <option value="3">Salud</option>
+                    <option value="1">Tecnología</option>
+                    <option value="4">Arte</option>
+                    <option value="5">Negocios</option>
+                  </select>
                 </div>
-                <div class="form-section half">
-                    <label>Meta (Bs)</label>
-                    <input type="number" id="meta" name="meta" placeholder="Ej: 5000" required>
+
+                <div class="form-field">
+                  <label for="meta">Meta financiera (Bs)</label>
+                  <input
+                    type="number"
+                    id="meta"
+                    name="meta"
+                    min="1"
+                    step="0.01"
+                    placeholder="Ej: 5000"
+                    required
+                  />
+                  <small id="errorMeta" class="field-error"></small>
                 </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fecha_limite">Fecha límite de la campaña</label>
+                <input type="date" id="fecha_limite" name="fecha_limite" required />
+                <small id="errorFecha" class="field-error"></small>
+              </div>
             </div>
 
-            <div class="form-section">
-                <label>Fecha Límite</label>
-                <input type="date" id="fecha_limite" name="fecha_limite" required>
+            <!-- 2. Historia -->
+            <div class="form-block">
+              <div class="form-block-header">
+                <h2>Historia de la campaña</h2>
+                <p>Actualiza la descripción con detalles claros sobre el objetivo de tu proyecto.</p>
+              </div>
+
+              <div class="form-field">
+                <label for="descripcion">Descripción detallada</label>
+                <textarea
+                  id="descripcion"
+                  name="descripcion"
+                  placeholder="Cuenta detalladamente de qué trata tu proyecto..."
+                  required
+                ></textarea>
+                <div class="field-meta">
+                  <small id="errorDescripcion" class="field-error"></small>
+                  <span id="charCounter">0 caracteres</span>
+                </div>
+              </div>
             </div>
 
-            <div class="form-section">
-                <label>Historia de la campaña</label>
-                <textarea id="descripcion" name="descripcion" placeholder="Cuenta detalladamente de qué trata tu proyecto..." required></textarea>
+            <!-- 3. Galería -->
+            <div class="form-block">
+              <div class="form-block-header">
+                <h2>Galería de fotos</h2>
+                <p>Tus fotos actuales se mantienen automáticamente. Selecciona una nueva solo si deseas reemplazarla.</p>
+              </div>
+
+              <div class="photo-grid">
+                <div class="photo-slot" data-slot="imagen1">
+                  <div class="photo-slot-header">
+                    <span class="photo-slot-label">Foto 1 — Portada</span>
+                    <span class="photo-slot-tag photo-slot-tag--optional">Opcional reemplazar</span>
+                  </div>
+                  <div class="photo-preview-box">
+                    <span class="photo-placeholder">Sin imagen</span>
+                  </div>
+                  <div class="photo-controls">
+                    <input
+                      type="file"
+                      id="imagen1"
+                      name="imagen1"
+                      class="photo-file-input"
+                      accept="image/*"
+                    />
+                    <label for="imagen1" class="btn-choose-photo">Cambiar foto</label>
+                  </div>
+                </div>
+
+                <div class="photo-slot" data-slot="imagen2">
+                  <div class="photo-slot-header">
+                    <span class="photo-slot-label">Foto 2</span>
+                    <span class="photo-slot-tag photo-slot-tag--optional">Opcional</span>
+                  </div>
+                  <div class="photo-preview-box">
+                    <span class="photo-placeholder">Sin imagen</span>
+                  </div>
+                  <div class="photo-controls">
+                    <input
+                      type="file"
+                      id="imagen2"
+                      name="imagen2"
+                      class="photo-file-input"
+                      accept="image/*"
+                    />
+                    <label for="imagen2" class="btn-choose-photo">Seleccionar foto</label>
+                  </div>
+                </div>
+
+                <div class="photo-slot" data-slot="imagen3">
+                  <div class="photo-slot-header">
+                    <span class="photo-slot-label">Foto 3</span>
+                    <span class="photo-slot-tag photo-slot-tag--optional">Opcional</span>
+                  </div>
+                  <div class="photo-preview-box">
+                    <span class="photo-placeholder">Sin imagen</span>
+                  </div>
+                  <div class="photo-controls">
+                    <input
+                      type="file"
+                      id="imagen3"
+                      name="imagen3"
+                      class="photo-file-input"
+                      accept="image/*"
+                    />
+                    <label for="imagen3" class="btn-choose-photo">Seleccionar foto</label>
+                  </div>
+                </div>
+
+                <div class="photo-slot" data-slot="imagen4">
+                  <div class="photo-slot-header">
+                    <span class="photo-slot-label">Foto 4</span>
+                    <span class="photo-slot-tag photo-slot-tag--optional">Opcional</span>
+                  </div>
+                  <div class="photo-preview-box">
+                    <span class="photo-placeholder">Sin imagen</span>
+                  </div>
+                  <div class="photo-controls">
+                    <input
+                      type="file"
+                      id="imagen4"
+                      name="imagen4"
+                      class="photo-file-input"
+                      accept="image/*"
+                    />
+                    <label for="imagen4" class="btn-choose-photo">Seleccionar foto</label>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div class="images-section">
-                <h3>Galería de Fotos</h3>
-                <p class="hint">La primera foto será tu portada.</p>
-                
-                <div class="file-input-wrapper">
-                    <label>1. Foto Portada (Obligatoria)</label>
-                    <input type="file" name="imagenes" accept="image/*" required>
-                </div>
+            <div id="formAlert" class="form-alert" role="alert"></div>
 
-                <div class="file-input-wrapper">
-                    <label>2. Foto Extra (Opcional)</label>
-                    <input type="file" name="imagenes" accept="image/*">
-                </div>
-
-                <div class="file-input-wrapper">
-                    <label>3. Foto Extra (Opcional)</label>
-                    <input type="file" name="imagenes" accept="image/*">
-                </div>
-
-                <div class="file-input-wrapper">
-                    <label>4. Foto Extra (Opcional)</label>
-                    <input type="file" name="imagenes" accept="image/*">
-                </div>
+            <div class="form-actions">
+              <a href="my-projects.html" class="btn-cancel">Cancelar</a>
+              <button type="submit" id="btnSubmit" class="btn-submit">
+                Guardar cambios y enviar a revisión
+              </button>
             </div>
+          </form>
+        </div>
+      </section>
+    </main>
 
-            <div class="button-group">
-                <button type="submit" class="btn-submit">PUBLICAR PROYECTO</button>
-                <a href="projects-lists.html" class="btn-cancel">Cancelar</a>
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="section-container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-brand-head">
+              <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+              <span>Súmate</span>
             </div>
-        </form>
-    </div>
+            <p>
+              Plataforma de crowdfunding diseñada para conectar la solidaridad
+              con causas reales de nuestra comunidad.
+            </p>
+          </div>
 
+          <div class="footer-col">
+            <h4>Plataforma</h4>
+            <ul>
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+              <li><a href="my-projects.html">Mis Proyectos</a></li>
+              <li><a href="favoritos.html">Favoritos</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Categorías</h4>
+            <ul>
+              <li><a href="projects-lists.html?categoria=2">Social</a></li>
+              <li><a href="projects-lists.html?categoria=3">Salud</a></li>
+              <li><a href="projects-lists.html?categoria=1">Tecnología</a></li>
+              <li><a href="projects-lists.html?categoria=4">Arte y Cultura</a></li>
+              <li><a href="projects-lists.html?categoria=5">Negocios</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>© 2026 Súmate Crowdfunding. Todos los derechos reservados.</p>
+          <p>Hecho para impulsar causas con impacto real.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/edit-project.js"></script>
-</body>
+  </body>
 </html>

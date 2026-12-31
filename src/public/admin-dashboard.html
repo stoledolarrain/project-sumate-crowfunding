@@ -1,104 +1,314 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Administración - Sumate</title>
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
-    
-    <link rel="stylesheet" href="css/header.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/admin-dashboard-css/admin-dashboard.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Administración | Súmate</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
 
-    <header class="header">
-        <div class="header-container">
-            <div class="logo-sumate-header">
-                <img src="img/logos/sumateLogox3125.png" alt="Logo de Sumate">
-            </div>
-            <nav class="navbar-container">
-                <ul>
-                    <li><a href="#" onclick="mostrarSeccion('proyectos')">Proyectos</a></li>
-                    <li><a href="#" onclick="mostrarSeccion('admins')">Administradores</a></li>
-                    
-                    <li><a href="projects-lists.html">Ver Web</a></li>
-                    <li id="admin-name" class="user-greeting">Hola, Admin</li>
-                    <li><a href="#" id="btnLogout" class="logout-link">(Salir)</a></li>
-                </ul>
-            </nav>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <link rel="stylesheet" href="css/admin-dashboard-css/admin-dashboard.css" />
+  </head>
+  <body>
+    <!-- HEADER UNIFICADO -->
+    <header class="header header--enhanced">
+      <div class="header-container">
+        <div class="logo-sumate-header">
+          <a href="index.html" class="brand-link" aria-label="Súmate Inicio">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+            <span class="brand-text">
+              <span class="brand-name">Súmate</span>
+              <span class="brand-tagline">Administración</span>
+            </span>
+          </a>
         </div>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="navbar-container" id="navMenu" aria-label="Navegación principal">
+          <ul id="navLinks">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+          </ul>
+          <div class="header-actions" id="navActions"></div>
+        </nav>
+      </div>
     </header>
 
-    <div class="admin-container">
-        
-        <div id="section-proyectos">
-            <div class="admin-header">
-                <h1 class="admin-title">Gestión de Proyectos</h1>
+    <main class="admin-main">
+      <!-- CABECERA DEL PANEL -->
+      <section class="admin-hero">
+        <div class="section-container">
+          <div class="admin-hero-top">
+            <div>
+              <h1 class="admin-title">Panel de Administración</h1>
+              <p class="admin-subtitle">
+                Revisa solicitudes de campañas y gestiona las cuentas con acceso administrativo.
+              </p>
             </div>
-            <div class="table-responsive">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Título</th>
-                            <th>Autor</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminTableBody">
-                        <tr><td colspan="5" class="loading-text">Cargando...</td></tr>
-                    </tbody>
-                </table>
+          </div>
+
+          <!-- Resumen operativo -->
+          <div class="admin-summary-grid">
+            <div class="summary-card">
+              <span class="summary-label">Por revisar</span>
+              <strong class="summary-value summary-value--accent" id="countPending">0</strong>
             </div>
+            <div class="summary-card">
+              <span class="summary-label">Publicados</span>
+              <strong class="summary-value summary-value--success" id="countPublished">0</strong>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">Observados</span>
+              <strong class="summary-value summary-value--warn" id="countObserved">0</strong>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">Administradores</span>
+              <strong class="summary-value" id="countAdmins">0</strong>
+            </div>
+          </div>
+
+          <!-- Pestañas del panel -->
+          <div class="admin-tabs" role="tablist" aria-label="Secciones del panel">
+            <button
+              type="button"
+              class="admin-tab is-active"
+              id="tabProyectos"
+              data-section="proyectos"
+              role="tab"
+              aria-selected="true"
+            >
+              Gestión de Proyectos
+            </button>
+            <button
+              type="button"
+              class="admin-tab"
+              id="tabAdmins"
+              data-section="admins"
+              role="tab"
+              aria-selected="false"
+            >
+              Administradores
+            </button>
+          </div>
         </div>
+      </section>
 
-        <div id="section-admins" class="hidden">
-            <div class="admin-header">
-                <h1 class="admin-title">Gestión de Usuarios Admin</h1>
-                <button class="action-btn btn-approve" onclick="mostrarFormAdmin()">Nuevo Admin</button>
+      <!-- CONTENIDO DEL PANEL -->
+      <section class="admin-body">
+        <div class="section-container">
+          <div id="adminFeedback" class="admin-feedback hidden" role="alert"></div>
+
+          <!-- SECCIÓN 1: PROYECTOS -->
+          <div id="section-proyectos">
+            <div class="panel-toolbar">
+              <div class="panel-search">
+                <input
+                  type="search"
+                  id="searchProjects"
+                  class="panel-input"
+                  placeholder="Buscar por ID, título o autor..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="filter-chips" id="projectStatusChips" role="tablist" aria-label="Filtrar proyectos por estado">
+                <button type="button" class="filter-chip is-active" data-status="todos">Todos</button>
+                <button type="button" class="filter-chip" data-status="en_revision">En revisión</button>
+                <button type="button" class="filter-chip" data-status="borrador">Borradores</button>
+                <button type="button" class="filter-chip" data-status="observado">Observados</button>
+                <button type="button" class="filter-chip" data-status="publicado">Publicados</button>
+                <button type="button" class="filter-chip" data-status="rechazado">Rechazados</button>
+              </div>
             </div>
 
-            <div id="formAdminContainer" class="admin-form-container hidden">
-                <h3 id="formAdminTitle" class="form-title">Nuevo Administrador</h3>
-                
-                <form id="formAdmin">
-                    <input type="hidden" id="adminId">
-                    
-                    <div class="form-grid">
-                        <input type="text" id="adminNombre" class="admin-input" placeholder="Nombre Completo" required>
-                        <input type="email" id="adminEmail" class="admin-input" placeholder="Correo" required>
-                        <input type="text" id="adminPass" class="admin-input" placeholder="Contraseña" required>
+            <p class="panel-count" id="projectsCount">Cargando proyectos...</p>
+
+            <div class="table-card">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Proyecto</th>
+                    <th>Autor</th>
+                    <th>Meta / Avance</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody">
+                  <tr>
+                    <td colspan="5" class="loading-cell">Cargando proyectos...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 2: ADMINISTRADORES -->
+          <div id="section-admins" class="hidden">
+            <div class="admins-bar">
+              <div>
+                <h2 class="section-heading">Cuentas de Administrador</h2>
+                <p class="section-hint">Crea, edita o revoca cuentas con permisos de revisión.</p>
+              </div>
+              <button type="button" class="btn-admin-primary" id="btnNewAdmin">
+                Nuevo Administrador
+              </button>
+            </div>
+
+            <!-- Formulario Crear / Editar Admin -->
+            <div id="formAdminContainer" class="admin-form-card hidden">
+              <h3 id="formAdminTitle" class="form-card-title">Nuevo Administrador</h3>
+              <form id="formAdmin" novalidate>
+                <input type="hidden" id="adminId" />
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="adminNombre">Nombre completo</label>
+                    <input
+                      type="text"
+                      id="adminNombre"
+                      class="panel-input"
+                      placeholder="Ej: Ana Morales"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="adminEmail">Correo electrónico</label>
+                    <input
+                      type="email"
+                      id="adminEmail"
+                      class="panel-input"
+                      placeholder="admin@sumate.com"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="adminPass" id="adminPassLabel">Contraseña</label>
+                    <div class="password-wrap">
+                      <input
+                        type="password"
+                        id="adminPass"
+                        class="panel-input panel-input--pass"
+                        placeholder="Mínimo 6 caracteres"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="toggle-pass-btn"
+                        id="toggleAdminPass"
+                      >
+                        Mostrar
+                      </button>
                     </div>
-                    
-                    <div class="form-actions">
-                        <button type="button" class="action-btn btn-reject" onclick="ocultarFormAdmin()">Cancelar</button>
-                        <button type="submit" class="action-btn btn-approve">Guardar</button>
-                    </div>
-                </form>
+                  </div>
+                </div>
+
+                <div id="formAdminError" class="form-inline-error hidden" role="alert"></div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn-admin-secondary" id="btnCancelAdminForm">
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn-admin-primary" id="btnSaveAdmin">
+                    Guardar
+                  </button>
+                </div>
+              </form>
             </div>
 
-            <div class="table-responsive">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nombre</th>
-                            <th>Email</th>
-                            <th>Fecha Registro</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminsTableBody">
-                        <tr><td colspan="5" class="loading-text">Cargando admins...</td></tr>
-                    </tbody>
-                </table>
+            <div class="table-card">
+              <table class="admin-table admin-table--admins">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Administrador</th>
+                    <th>Correo</th>
+                    <th>Registro</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="adminsTableBody">
+                  <tr>
+                    <td colspan="5" class="loading-cell">Cargando administradores...</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
+          </div>
         </div>
+      </section>
+    </main>
 
+    <!-- MODAL: OBSERVAR PROYECTO -->
+    <div class="modal-backdrop hidden" id="observeModal" role="dialog" aria-modal="true" aria-labelledby="observeModalTitle">
+      <div class="modal-card">
+        <h2 id="observeModalTitle" class="modal-title">Observar proyecto</h2>
+        <p class="modal-subtitle" id="observeProjectName"></p>
+        <form id="observeForm">
+          <div class="form-field">
+            <label for="observeReason">Motivo de observación</label>
+            <textarea
+              id="observeReason"
+              class="modal-textarea"
+              placeholder="Indica qué debe corregir o completar el creador antes de volver a enviar su campaña..."
+              required
+            ></textarea>
+            <small id="observeError" class="field-error"></small>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-admin-secondary" id="btnCancelObserve">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-action btn-observe" id="btnConfirmObserve">
+              Enviar observación
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
 
+    <!-- MODAL: CONFIRMACIÓN GENÉRICA (RECHAZAR PROYECTO / ELIMINAR ADMIN) -->
+    <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-card">
+        <h2 id="confirmModalTitle" class="modal-title">Confirmar acción</h2>
+        <p class="modal-text" id="confirmModalText"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-admin-secondary" id="btnCancelConfirm">
+            Cancelar
+          </button>
+          <button type="button" class="btn-action btn-reject" id="btnAcceptConfirm">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="section-container">
+        <div class="footer-bottom" style="padding-top: 0;">
+          <p>© 2026 Súmate Crowdfunding · Panel de Administración</p>
+          <p><a href="projects-lists.html" style="color: var(--brand-primary-light); text-decoration: none;">Ir al catálogo público</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/navbar.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/admin-dashboard.js"></script>
-</body>
+  </body>
 </html>

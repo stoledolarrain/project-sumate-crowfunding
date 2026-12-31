@@ -1,107 +1,382 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Súmate | Inicio</title>
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
+    <title>Súmate | Crowdfunding Solidario</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/header.css" />
     <link rel="stylesheet" href="css/home.css" />
   </head>
   <body>
-    
-    <header class="header">
+    <!-- HEADER -->
+    <header class="header header--enhanced">
       <div class="header-container">
         <div class="logo-sumate-header">
-          <img src="img/logos/sumateLogox3125.png" alt="Logo de Sumate" />
+          <a href="index.html" class="brand-link" aria-label="Súmate Inicio">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+            <span class="brand-text">
+              <span class="brand-name">Súmate</span>
+              <span class="brand-tagline">Crowdfunding</span>
+            </span>
+          </a>
         </div>
-        <nav class="navbar-container">
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="projects-lists.html">Proyectos</a></li>
-            <li><a href="login.html">Iniciar Sesión</a></li>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav
+          class="navbar-container"
+          id="navMenu"
+          aria-label="Navegación principal"
+        >
+          <ul id="navLinks">
+            <li><a href="index.html" class="nav-active">Inicio</a></li>
+            <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+            <li><a href="#como-funciona">Cómo Funciona</a></li>
+            <li><a href="#categorias">Categorías</a></li>
           </ul>
+          <div class="header-actions" id="navActions">
+            <a href="login.html" class="btn-nav-ghost">Iniciar Sesión</a>
+            <a href="register.html" class="btn-nav-primary">Registrarse</a>
+          </div>
         </nav>
       </div>
     </header>
 
-    <section class="section1-banner">
-      <figure class="banner-home">
-        <img src="img/logos/sumateLogo500x500.png" alt="Banner Súmate" />
-      </figure>
-      <div class="banner-text">
-        <h1>Bienvenidos a Súmate</h1>
-        <p>
-          En Súmate creemos en el poder del crowdfunding como una forma de
-          generar un impacto real en nuestra comunidad. Conectamos a personas 
-          solidarias con causas que necesitan apoyo urgente, desde refugios de animales 
-          hasta proyectos sociales innovadores.
-        </p>
-      </div>
-    </section>
+    <main class="home-main">
+      <!-- 1. HERO -->
+      <section class="hero-section">
+        <div class="section-container hero-grid">
+          <div class="hero-content">
+            <h1 class="hero-title">
+              Apoya causas reales.
+              <span class="hero-title-accent">Súmate</span> a hacer la
+              diferencia.
+            </h1>
 
-    <section class="info-section">
-      <h2 class="info-title">¿Cómo funciona nuestra plataforma?</h2>
-
-      <div class="info-grid">
-        
-        <article class="info-item">
-            <img src="img/crea.png" alt="Crear Campaña">
-            <h3>1. Crea tu Campaña</h3>
-            <p>
-                Regístrate gratuitamente y cuenta tu historia. Define una meta financiera clara, 
-                sube fotos impactantes y explica por qué tu causa merece ser apoyada.
+            <p class="hero-description">
+              Conectamos a personas que quieren ayudar con refugios, fundaciones
+              y proyectos locales que necesitan financiamiento. Dona directo por
+              QR y sigue el avance de cada campaña.
             </p>
-        </article>
 
-        <article class="info-item">
-            <img src="img/recibe.png" alt="Difundir">
-            <h3>2. Recibe Apoyo</h3>
-            <p>
-                Comparte tu proyecto con amigos y familiares. Nuestra comunidad podrá realizar 
-                donaciones seguras y rápidas mediante pagos QR desde cualquier banco.
+            <div class="hero-actions">
+              <a href="projects-lists.html" class="btn-primary-lg">
+                Explorar Proyectos
+              </a>
+              <a href="register.html" class="btn-secondary-lg" data-cta-crear>
+                Crear mi Campaña
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <article
+              class="hero-spotlight"
+              id="heroSpotlight"
+              aria-label="Campaña destacada"
+            >
+              <div class="spotlight-media spotlight-media--logo">
+                <img
+                  src="img/logos/sumateLogo500x500.png"
+                  alt="Cargando campaña destacada"
+                />
+              </div>
+              <div class="spotlight-body">
+                <h2 class="spotlight-title">Cargando campaña destacada...</h2>
+                <p class="spotlight-desc">
+                  Conectando con las causas activas de nuestra comunidad.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CAMPAÑAS DESTACADAS -->
+      <section class="featured-section" id="destacados">
+        <div class="section-container">
+          <div class="section-head section-head--split">
+            <div>
+              <h2 class="section-title">Proyectos que necesitan tu apoyo</h2>
+              <p class="section-subtitle">
+                Conoce las campañas activas y ayuda a que alcancen su meta.
+              </p>
+            </div>
+            <a href="projects-lists.html" class="link-arrow">
+              Ver todos los proyectos
+            </a>
+          </div>
+
+          <div class="featured-grid" id="featuredProjects">
+            <div class="campaign-skeleton"></div>
+            <div class="campaign-skeleton"></div>
+            <div class="campaign-skeleton"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CÓMO FUNCIONA -->
+      <section class="how-section" id="como-funciona">
+        <div class="section-container">
+          <div class="section-head">
+            <h2 class="section-title">¿Cómo funciona Súmate?</h2>
+            <p class="section-subtitle">
+              Publica tu proyecto o aporta a una causa desde cualquier banco en
+              pocos pasos.
             </p>
-        </article>
+          </div>
 
-        <article class="info-item">
-            <img src="img/hazlo.png" alt="Cumplir Meta">
-            <h3>3. Hazlo Realidad</h3>
-            <p>
-                Sigue el progreso de tu recaudación en tiempo real. Al llegar a la meta, 
-                la campaña se completa y podrás utilizar los fondos para hacer realidad tu sueño.
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-icon-box">
+                <img src="img/crea.png" alt="Crea tu campaña" />
+              </div>
+              <h3>Crea tu Campaña</h3>
+              <p>
+                Regístrate gratis, cuenta tu historia, define tu meta financiera
+                y sube fotos de tu proyecto.
+              </p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-icon-box">
+                <img src="img/recibe.png" alt="Recibe apoyo por QR" />
+              </div>
+              <h3>Recibe Apoyo por QR</h3>
+              <p>
+                Comparte tu campaña con tu comunidad. Cualquier persona puede
+                donar escaneando un código QR desde su app bancaria.
+              </p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-icon-box">
+                <img src="img/hazlo.png" alt="Hazlo realidad" />
+              </div>
+              <h3>Hazlo Realidad</h3>
+              <p>
+                Sigue el avance de tu recaudación en vivo y utiliza los fondos
+                para llevar adelante tu proyecto al alcanzar la meta.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. EXPLORA POR CATEGORÍA -->
+      <section class="categories-section" id="categorias">
+        <div class="section-container">
+          <div class="section-head">
+            <h2 class="section-title">Explora por categoría</h2>
+            <p class="section-subtitle">
+              Encuentra proyectos según el tipo de causa que quieras apoyar.
             </p>
-        </article>
+          </div>
 
-      </div>
+          <div class="categories-grid">
+            <a href="projects-lists.html?categoria=2" class="category-card">
+              <span class="category-icon" aria-hidden="true">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                  />
+                </svg>
+              </span>
+              <span class="category-name">Social</span>
+              <span class="category-hint"
+                >Refugios, fundaciones y ayuda comunitaria.</span
+              >
+            </a>
 
-      <div class="cta-container">
-          <a href="projects-lists.html" class="btn-cta">VER TODOS LOS PROYECTOS</a>
-      </div>
-    </section>
+            <a href="projects-lists.html?categoria=3" class="category-card">
+              <span class="category-icon" aria-hidden="true">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+              </span>
+              <span class="category-name">Salud</span>
+              <span class="category-hint"
+                >Tratamientos médicos y campañas de bienestar.</span
+              >
+            </a>
 
+            <a href="projects-lists.html?categoria=1" class="category-card">
+              <span class="category-icon" aria-hidden="true">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+              </span>
+              <span class="category-name">Tecnología</span>
+              <span class="category-hint"
+                >Innovación, software y soluciones digitales.</span
+              >
+            </a>
+
+            <a href="projects-lists.html?categoria=4" class="category-card">
+              <span class="category-icon" aria-hidden="true">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="13.5" cy="6.5" r=".5" />
+                  <circle cx="17.5" cy="10.5" r=".5" />
+                  <circle cx="8.5" cy="7.5" r=".5" />
+                  <circle cx="6.5" cy="12.5" r=".5" />
+                  <path
+                    d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"
+                  />
+                </svg>
+              </span>
+              <span class="category-name">Arte</span>
+              <span class="category-hint"
+                >Cultura, música, cine y proyectos creativos.</span
+              >
+            </a>
+
+            <a href="projects-lists.html?categoria=5" class="category-card">
+              <span class="category-icon" aria-hidden="true">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                </svg>
+              </span>
+              <span class="category-name">Negocios</span>
+              <span class="category-hint"
+                >Emprendimientos locales con impacto positivo.</span
+              >
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. CTA FINAL -->
+      <section class="cta-banner-section">
+        <div class="section-container">
+          <div class="cta-banner">
+            <div class="cta-banner-content">
+              <h2>¿Tienes una causa o idea que merece apoyo?</h2>
+              <p>
+                Publica tu campaña en pocos minutos, compártela con miles de
+                personas y empieza a recibir donaciones con pagos QR.
+              </p>
+              <div class="cta-banner-actions">
+                <a href="register.html" class="btn-white-lg" data-cta-crear>
+                  Empezar mi Campaña
+                </a>
+                <a href="projects-lists.html" class="btn-outline-white-lg">
+                  Explorar Causas
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
     <footer class="footer">
-      <div class="footer-container">
-        <div class="footer-logo">
-          <img src="img/logos/sumateLogox3125.png" alt="Logo de Súmate" />
-          <h3>Súmate</h3>
+      <div class="section-container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-brand-head">
+              <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+              <span>Súmate</span>
+            </div>
+            <p>
+              Plataforma de crowdfunding diseñada para conectar la solidaridad
+              con causas reales de nuestra comunidad.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Plataforma</h4>
+            <ul>
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+              <li><a href="#como-funciona">Cómo Funciona</a></li>
+              <li><a href="register.html" data-cta-crear>Crear Campaña</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Categorías</h4>
+            <ul>
+              <li><a href="projects-lists.html?categoria=2">Social</a></li>
+              <li><a href="projects-lists.html?categoria=3">Salud</a></li>
+              <li><a href="projects-lists.html?categoria=1">Tecnología</a></li>
+              <li>
+                <a href="projects-lists.html?categoria=4">Arte y Cultura</a>
+              </li>
+              <li><a href="projects-lists.html?categoria=5">Negocios</a></li>
+            </ul>
+          </div>
         </div>
 
-        <div class="footer-links">
-          <ul>
-            <li><a href="index.html">Inicio</a></li>
-            <li><a href="projects-lists.html">Proyectos</a></li>
-            <li><a href="#">Contacto</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-copy">
-          <p>© 2025 Súmate. Todos los derechos reservados.</p>
+        <div class="footer-bottom">
+          <p>© 2026 Súmate Crowdfunding. Todos los derechos reservados.</p>
+          <p>Hecho para impulsar causas con impacto real.</p>
         </div>
       </div>
     </footer>
 
+    <script src="js/navbar.js"></script>
+    <script src="js/home.js"></script>
   </body>
 </html>

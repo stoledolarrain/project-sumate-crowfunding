@@ -1,38 +1,42 @@
 const express = require("express");
-const cors = require("cors");
-const bodyParser = require("body-parser");
+const cookieParser = require("cookie-parser");
 const path = require("path");
-require("dotenv").config();
 
-require("./dbConnection/connection");
-
-const authRoutes = require("./routes/authRoutes");
-const projectRoutes = require("./routes/projectRoutes");
-const favoritosRoutes = require("./routes/favoritosRoutes");
-const adminRoutes = require("./routes/adminRoutes");
-const paymentRoutes = require("./routes/paymentRoutes");
+const { PORT } = require("./config/env");
+const migrar = require("./dbConnection/migrations");
+const { rutaNoEncontrada, manejarErrores } = require("./middlewares/errores");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
-app.use(cors());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(
+  express.json({
+    // El webhook verifica la firma sobre el cuerpo exacto que se recibió.
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
+app.use(cookieParser());
 
-app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.use("/api/auth", authRoutes);
-app.use("/api/projects", projectRoutes);
-app.use("/api/favoritos", favoritosRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/pagos", paymentRoutes);
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/projects", require("./routes/projectRoutes"));
+app.use("/api/favoritos", require("./routes/favoritosRoutes"));
+app.use("/api/admin", require("./routes/adminRoutes"));
+app.use("/api/pagos", require("./routes/paymentRoutes"));
+app.use("/api/donaciones", require("./routes/donacionesRoutes"));
 
-app.get("/", (req, res) => {
-  res.send("Backend Crowdfunding Funcionando en Docker");
-});
+app.use(rutaNoEncontrada);
+app.use(manejarErrores);
 
-app.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
-});
+migrar()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Servidor corriendo en http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("No se pudo preparar la base de datos:", err.message);
+    process.exit(1);
+  });

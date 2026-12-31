@@ -2,36 +2,65 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-
-    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
     <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp" />
-    <title>Escáner QR - Confirmar Pago</title>
+    <title>Billetera Móvil | Confirmar Pago QR</title>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <div class="main-card">
-      <h3 class="card-title">Billetera Movil</h3>
+    <main class="wallet-shell">
+      <div class="main-card">
+        <header class="wallet-header">
+          <span class="wallet-brand">Billetera Móvil</span>
+          <h1 class="card-title">Confirmar pago QR</h1>
+          <p class="card-subtitle">
+            Escanea el código QR con tu cámara o ingresa el código de pago manualmente.
+          </p>
+        </header>
 
-      <div class="scanner-container">
-        <div id="reader"></div>
+        <div id="walletAlert" class="wallet-alert hidden" role="alert"></div>
+
+        <!-- Escáner -->
+        <div class="scanner-container hidden" id="scannerContainer">
+          <div id="reader"></div>
+        </div>
+
+        <button type="button" id="btn-scan" class="btn btn-primary">
+          Escanear código QR
+        </button>
+
+        <button type="button" id="btn-stop-scan" class="btn btn-secondary hidden">
+          Cerrar cámara
+        </button>
+
+        <!-- Separador -->
+        <div class="divider" id="manualDivider">
+          <span>o ingresa el código</span>
+        </div>
+
+        <!-- Ingreso manual -->
+        <form id="manualForm" class="manual-form" novalidate>
+          <label for="manualId" class="manual-label">Código de pago (UUID)</label>
+          <div class="manual-row">
+            <input
+              type="text"
+              id="manualId"
+              class="manual-input"
+              placeholder="Pega aquí el código de pago"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-outline">Buscar</button>
+          </div>
+        </form>
+
+        <!-- Detalle del pago encontrado -->
+        <div id="paymentInfo" class="payment-info hidden"></div>
       </div>
-
-      <div id="paymentInfo"></div>
-
-      <button
-        type="button"
-        id="btn-scan"
-        class="btn btn-primary"
-        onclick="startScanner()"
-      >
-        Escanear QR
-      </button>
-    </div>
+    </main>
 
     <script src="js/script.js"></script>
   </body>

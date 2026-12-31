@@ -1,87 +1,276 @@
-body {
-  background-color: #f5f5f5;
-  font-family: sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 800px;
-  margin: 0;
+/* =========================================
+   COBRO PASO 1: MONTO A DONAR - SÚMATE
+   ========================================= */
+
+.payment-main {
+  flex: 1;
 }
 
+.hidden {
+  display: none !important;
+}
+
+.payment-section {
+  padding: 36px 0 72px;
+  background: var(--surface-warm);
+}
+
+.payment-wrapper {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-indicator {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-burnt);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Resumen de campaña */
+.campaign-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.summary-img {
+  width: 68px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--brand-tint);
+  border: 1px solid var(--border-color);
+}
+
+.summary-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.summary-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Tarjeta de pago */
 .payment-card {
-  background-color: white;
-  width: 400px;
-  max-width: 90%;
-  padding: 30px;
-  border-radius: 8px;
-  text-align: center;
-  border: 1px solid #e0e0e0;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 30px 28px;
+  box-shadow: var(--shadow-md);
 }
 
 .payment-title {
-  margin-top: 0;
-  margin-bottom: 25px;
-  font-size: 24px;
-  color: #333;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin-bottom: 6px;
 }
 
-label {
-  display: block;
-  text-align: left;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: #333;
-  font-size: 14px;
+.payment-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  margin-bottom: 22px;
 }
 
-input[type="number"] {
+/* Montos sugeridos */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.preset-btn {
+  min-height: 46px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-warm);
+  color: var(--text-main);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.preset-btn:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-burnt);
+  background: var(--brand-tint);
+}
+
+.preset-btn.is-selected {
+  background: var(--brand-gradient);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(200, 67, 4, 0.24);
+}
+
+/* Input de monto */
+.amount-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.amount-field label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.amount-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currency-prefix {
+  position: absolute;
+  left: 16px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.amount-input {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font-size: 16px;
-  margin-bottom: 5px;
+  min-height: 52px;
+  padding: 12px 16px 12px 48px;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
   outline: none;
-  box-sizing: border-box;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-input[type="number"]:focus {
-  border-color: #007bff;
+.amount-input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(244, 127, 17, 0.14);
+}
+
+.amount-input.is-invalid {
+  border-color: var(--danger);
+  background: #fff9f8;
 }
 
 .error-msg {
-  display: block;
-  text-align: left;
-  color: #dc3545;
-  font-size: 12px;
-  min-height: 20px;
-  margin-bottom: 15px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--danger);
+  min-height: 18px;
+}
+
+.payment-alert {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #fdf0ef;
+  border: 1px solid #f5c6c2;
+  color: #b42b20;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 16px;
 }
 
 .btn-pay {
   width: 100%;
-  padding: 12px;
-  background-color: #f47f11;
-  color: white;
+  min-height: 50px;
+  padding: 13px 18px;
   border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: bold;
+  border-radius: var(--radius-sm);
+  background: var(--brand-gradient);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: var(--shadow-brand);
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
-.btn-pay:hover {
-  background-color: #d24907;
+.btn-pay:hover:not(:disabled) {
+  background: var(--brand-gradient-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(200, 67, 4, 0.3);
+}
+
+.btn-pay:disabled {
+  background: #d8cfc8;
+  color: #6f655e;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .cancel-link {
   display: block;
-  margin-top: 15px;
-  color: #666;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
   text-decoration: none;
-  font-size: 14px;
+  padding: 8px;
+  transition: color var(--transition);
 }
 
 .cancel-link:hover {
-  text-decoration: underline;
+  color: var(--brand-burnt);
+}
+
+@media (max-width: 520px) {
+  .payment-section {
+    padding: 20px 0 52px;
+  }
+
+  .payment-card {
+    padding: 22px 18px;
+    border-radius: var(--radius-md);
+  }
+
+  .preset-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .payment-title {
+    font-size: 1.35rem;
+  }
 }

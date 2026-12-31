@@ -3,68 +3,186 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="img/logos/sumateLogox3125.png" type="icon" />
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
 
-    <link rel="stylesheet" href="css/header.css" />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/header.css" />
     <link rel="stylesheet" href="css/projects-list-css/projects-list.css" />
 
-    <title>Súmate | Proyectos</title>
+    <title>Súmate | Explorar Proyectos</title>
   </head>
   <body>
-    <header class="header">
+    <!-- HEADER -->
+    <header class="header header--enhanced">
       <div class="header-container">
         <div class="logo-sumate-header">
-          <img src="img/logos/sumateLogox3125.png" alt="Logo de Sumate" />
+          <a href="index.html" class="brand-link" aria-label="Súmate Inicio">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+            <span class="brand-text">
+              <span class="brand-name">Súmate</span>
+              <span class="brand-tagline">Crowdfunding</span>
+            </span>
+          </a>
         </div>
-        <nav class="navbar-container">
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="projects-lists.html">Proyectos</a></li>
-            <li id="nav-auth"><a href="login.html">Iniciar Sesión</a></li>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="navbar-container" id="navMenu" aria-label="Navegación principal">
+          <ul id="navLinks">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="projects-lists.html" class="nav-active">Explorar Proyectos</a></li>
           </ul>
+          <div class="header-actions" id="navActions">
+            <a href="login.html" class="btn-nav-ghost">Iniciar Sesión</a>
+            <a href="register.html" class="btn-nav-primary">Registrarse</a>
+          </div>
         </nav>
       </div>
     </header>
 
-    <section class="projects">
-      <div class="projects-wrapper">
-        <div class="projects-header">
-          <h2 class="projects-title">Proyectos</h2>
-
-          <div class="projects-controls">
-            <a href="admin-dashboard.html" id="btnAdminPanel"> Panel Admin </a>
-            <a href="my-projects.html" id="btnMisProyectos"> Mis Proyectos </a>
-            <a href="favoritos.html" id="btnFavoritos">Favoritos </a>
-
-            <a href="crear-project.html" id="btnCrearProyecto">
-              Crear Proyecto
+    <main class="catalog-main">
+      <!-- ENCABEZADO DEL CATÁLOGO -->
+      <section class="catalog-hero">
+        <div class="section-container">
+          <div class="catalog-hero-top">
+            <div>
+              <h1 class="catalog-title">Explorar Proyectos</h1>
+              <p class="catalog-subtitle">
+                Descubre campañas activas y apoya directamente la causa que elijas.
+              </p>
+            </div>
+            <a href="crear-project.html" id="btnHeroCrear" class="btn-catalog-create">
+              Crear Campaña
             </a>
+          </div>
 
-            <label class="projects-filter">
-              <span class="filter-label">Categoría</span>
-              <select
-                class="filter-select"
-                name="categoria"
-                id="categoriaFilter"
+          <!-- BARRA DE BÚSQUEDA Y FILTROS -->
+          <div class="catalog-toolbar">
+            <div class="search-box">
+              <svg
+                class="search-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
-                <option value="todas">Todas</option>
-                <option value="1">Tecnología</option>
-                <option value="2">Social</option>
-                <option value="3">Salud</option>
-                <option value="4">Arte</option>
-                <option value="5">Negocios</option>
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Buscar por nombre, causa o creador..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="sort-box">
+              <label for="sortSelect" class="sort-label">Ordenar por</label>
+              <select id="sortSelect" class="sort-select">
+                <option value="recientes">Más recientes</option>
+                <option value="progreso">Mayor avance</option>
+                <option value="recaudado">Más recaudado</option>
+                <option value="meta-asc">Menor meta</option>
               </select>
-            </label>
+            </div>
+          </div>
+
+          <!-- CHIPS DE CATEGORÍA -->
+          <div class="category-chips" id="categoryChips" role="tablist" aria-label="Filtrar por categoría">
+            <button type="button" class="cat-chip is-active" data-categoria="todas">Todas</button>
+            <button type="button" class="cat-chip" data-categoria="2">Social</button>
+            <button type="button" class="cat-chip" data-categoria="3">Salud</button>
+            <button type="button" class="cat-chip" data-categoria="1">Tecnología</button>
+            <button type="button" class="cat-chip" data-categoria="4">Arte</button>
+            <button type="button" class="cat-chip" data-categoria="5">Negocios</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTADO DE PROYECTOS -->
+      <section class="projects-section">
+        <div class="section-container">
+          <div class="results-bar">
+            <p class="results-count" id="resultsCount">Cargando proyectos...</p>
+            <button type="button" class="btn-clear-filters hidden" id="btnClearFilters">
+              Limpiar filtros
+            </button>
+          </div>
+
+          <div class="projects-grid" id="projectsContainer">
+            <div class="project-skeleton"></div>
+            <div class="project-skeleton"></div>
+            <div class="project-skeleton"></div>
+            <div class="project-skeleton"></div>
+            <div class="project-skeleton"></div>
+            <div class="project-skeleton"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="section-container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-brand-head">
+              <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+              <span>Súmate</span>
+            </div>
+            <p>
+              Plataforma de crowdfunding diseñada para conectar la solidaridad
+              con causas reales de nuestra comunidad.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Plataforma</h4>
+            <ul>
+              <li><a href="index.html">Inicio</a></li>
+              <li><a href="projects-lists.html">Explorar Proyectos</a></li>
+              <li><a href="index.html#como-funciona">Cómo Funciona</a></li>
+              <li><a href="crear-project.html" data-cta-crear>Crear Campaña</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Categorías</h4>
+            <ul>
+              <li><a href="projects-lists.html?categoria=2">Social</a></li>
+              <li><a href="projects-lists.html?categoria=3">Salud</a></li>
+              <li><a href="projects-lists.html?categoria=1">Tecnología</a></li>
+              <li><a href="projects-lists.html?categoria=4">Arte y Cultura</a></li>
+              <li><a href="projects-lists.html?categoria=5">Negocios</a></li>
+            </ul>
           </div>
         </div>
 
-        <div class="projects-grid" id="projectsContainer">
-          <p class="loading-msg">Cargando proyectos...</p>
+        <div class="footer-bottom">
+          <p>© 2026 Súmate Crowdfunding. Todos los derechos reservados.</p>
+          <p>Hecho para impulsar causas con impacto real.</p>
         </div>
       </div>
-    </section>
+    </footer>
 
+    <script src="js/navbar.js"></script>
     <script src="js/projects-list.js"></script>
   </body>
 </html>

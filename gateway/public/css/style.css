@@ -1,108 +1,307 @@
-/* gateway/public/css/style.css */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 body {
-  background-color: #f0f2f5;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(180deg, #fffaf5 0%, #f6efe9 100%);
+  color: #1f1916;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  padding: 20px 16px;
 }
 
-/* La tarjeta blanca */
+.hidden {
+  display: none !important;
+}
+
+.wallet-shell {
+  width: 100%;
+  max-width: 440px;
+}
+
 .main-card {
-  background-color: white;
-  width: 420px;
-  max-width: 90%;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e1e1e1;
+  background: #ffffff;
+  border: 1px solid #ece3db;
+  border-radius: 20px;
+  padding: 30px 26px;
+  box-shadow: 0 16px 36px rgba(31, 25, 22, 0.08);
+}
+
+.wallet-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.wallet-brand {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #c84304;
+  background: #fff4ea;
+  border: 1px solid #ffe3c8;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  margin-bottom: 12px;
 }
 
 .card-title {
-  text-align: center;
-  color: #333;
-  font-size: 24px;
-  margin-bottom: 25px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1f1916;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.card-subtitle {
+  font-size: 0.9rem;
+  color: #5c524c;
+  line-height: 1.5;
+}
+
+/* Alertas */
+.wallet-alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+
+.wallet-alert--error {
+  background: #fdf0ef;
+  border: 1px solid #f5c6c2;
+  color: #b42b20;
+}
+
+.wallet-alert--success {
+  background: #e7f6ef;
+  border: 1px solid #b8e3cf;
+  color: #146c46;
+}
+
+/* Escáner */
+.scanner-container {
+  margin-bottom: 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #ece3db;
+  background: #1c1613;
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #c84304 0%, #f47f11 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(200, 67, 4, 0.24);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a63602 0%, #dd6d08 100%);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #5c524c;
+  border-color: #ece3db;
+  margin-top: 8px;
+}
+
+.btn-secondary:hover {
+  background: #f7f2ed;
+}
+
+.btn-outline {
+  width: auto;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  background: #fff4ea;
+  color: #c84304;
+  border-color: #ffe3c8;
+}
+
+.btn-outline:hover {
+  background: #ffe3c8;
+}
+
+.btn-success {
+  background: #1b8a5a;
+  color: #ffffff;
+  margin-top: 14px;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #146c46;
+}
+
+/* Separador */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 16px;
+  color: #8a7f78;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
-/* Contenedor del Scanner */
-.scanner-container {
-  margin-bottom: 20px;
-  border-radius: 8px;
-  overflow: hidden; /* Para que el video no se salga de los bordes */
-  background: #000; /* Fondo negro mientras carga */
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ece3db;
 }
 
-/* Información del Pago (Lo que inyecta el JS) */
-#paymentInfo {
-  margin-bottom: 20px;
-  padding: 15px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #eee;
+/* Ingreso manual */
+.manual-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-#paymentInfo h5 {
-  margin-bottom: 10px;
-  color: #2c3e50;
-  font-size: 18px;
+.manual-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1f1916;
 }
 
-#paymentInfo p {
-  margin-bottom: 8px;
-  font-size: 14px;
-  color: #555;
+.manual-row {
+  display: flex;
+  gap: 8px;
 }
 
-/* Estilos para el estado (inyectados por JS) */
+.manual-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #1f1916;
+  background: #ffffff;
+  border: 1.5px solid #ece3db;
+  border-radius: 10px;
+  outline: none;
+}
+
+.manual-input:focus {
+  border-color: #f47f11;
+  box-shadow: 0 0 0 3px rgba(244, 127, 17, 0.14);
+}
+
+/* Detalle del pago */
+.payment-info {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 14px;
+  background: #fffbf7;
+  border: 1px solid #ece3db;
+}
+
+.payment-info-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1f1916;
+  margin-bottom: 12px;
+}
+
+.payment-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payment-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.88rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #efe7e0;
+}
+
+.payment-detail-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.detail-key {
+  color: #8a7f78;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.detail-val {
+  color: #1f1916;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-all;
+}
+
+.detail-amount {
+  font-size: 1.1rem;
+  color: #c84304;
+}
+
 .ok {
-  color: green;
-  font-weight: bold;
+  color: #1b8a5a;
 }
+
 .pending {
-  color: orange;
-  font-weight: bold;
+  color: #c84304;
 }
 
-/* --- BOTONES --- */
+@media (max-width: 480px) {
+  body {
+    align-items: flex-start;
+    padding: 16px 14px 28px;
+  }
 
-/* Estilo Base de Botón */
-.btn {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  text-align: center;
-  color: white;
-  margin-top: 10px;
-}
+  .main-card {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
 
-/* Botón Primario (Escanear - Azul) */
-.btn-primary {
-  background-color: #007bff;
-}
-.btn-primary:hover {
-  background-color: #0056b3;
-}
+  .manual-row {
+    flex-direction: column;
+  }
 
-/* Botón Success (Confirmar - Verde) 
-   NOTA: El JS inyecta class="btn btn-success", así que necesitamos este estilo */
-.btn-success {
-  background-color: #28a745;
-}
-.btn-success:hover {
-  background-color: #218838;
+  .btn-outline {
+    width: 100%;
+  }
 }

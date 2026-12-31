@@ -1,5 +1,5 @@
-# Usamos Node:18
-FROM node:18
+# Usamos Node 22 Alpine
+FROM node:22-alpine
 
 # Directorio de trabajo
 WORKDIR /app
@@ -17,4 +17,4 @@ COPY ./src/ .
 EXPOSE 3000
 
 # Comando para iniciar
-CMD ["node", "index.js"]
+CMD ["npm", "start"]

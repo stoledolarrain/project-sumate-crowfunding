@@ -1,68 +1,81 @@
-const db = require('../dbConnection/connection');
+const db = require("../dbConnection/connection");
+const HttpError = require("../utils/HttpError");
+const { hashPassword, errorPassword } = require("../utils/password");
+
+function validarPassword(password) {
+  const error = errorPassword(password);
+  if (error) throw new HttpError(400, error);
+}
+
+function traducirDuplicado(err) {
+  if (err.code === "ER_DUP_ENTRY") throw new HttpError(400, "El correo ya está registrado");
+  throw err;
+}
 
 exports.listarAdmins = async (req, res) => {
-    const sql = "SELECT id, nombre_completo, email, fecha_registro FROM usuarios WHERE rol = 'admin'";
-    
-    try {
-        const [results] = await db.query(sql);
-        res.json(results);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error al obtener administradores" });
-    }
+  const [results] = await db.query(
+    "SELECT id, nombre_completo, email, fecha_registro FROM usuarios WHERE rol = 'admin'"
+  );
+  res.json(results);
 };
 
 exports.crearAdmin = async (req, res) => {
-    const { nombre, email, password } = req.body;
+  const { nombre, email, password } = req.body || {};
+  if (!nombre || !email || !password) {
+    throw new HttpError(400, "Todos los campos son obligatorios");
+  }
+  validarPassword(password);
 
-    if (!nombre || !email || !password) {
-        return res.status(400).json({ message: "Todos los campos son obligatorios" });
-    }
-
-    const sql = "INSERT INTO usuarios (nombre_completo, email, password, rol, es_valido) VALUES (?, ?, ?, 'admin', 1)";
-
-    try {
-        await db.query(sql, [nombre, email, password]);
-        res.json({ message: "Administrador creado exitosamente" });
-    } catch (err) {
-        if (err.code === 'ER_DUP_ENTRY') {
-            return res.status(400).json({ message: "El correo ya existe" });
-        }
-        console.error(err);
-        res.status(500).json({ message: "Error al crear administrador" });
-    }
+  await db
+    .query(
+      "INSERT INTO usuarios (nombre_completo, email, password, rol, es_valido) VALUES (?, ?, ?, 'admin', 1)",
+      [nombre, email, await hashPassword(password)]
+    )
+    .catch(traducirDuplicado);
+  res.json({ message: "Administrador creado exitosamente" });
 };
 
 exports.editarAdmin = async (req, res) => {
-    const { id } = req.params;
-    const { nombre, email, password } = req.body;
+  const { nombre, email, password } = req.body || {};
+  if (!nombre || !email) throw new HttpError(400, "Nombre y correo son obligatorios");
 
-    let sql = "UPDATE usuarios SET nombre_completo = ?, email = ? WHERE id = ?";
-    let params = [nombre, email, id];
+  const campos = ["nombre_completo = ?", "email = ?"];
+  const params = [nombre, email];
+  if (password) {
+    validarPassword(password);
+    campos.push("password = ?");
+    params.push(await hashPassword(password));
+  }
 
-    if (password && password.trim() !== "") {
-        sql = "UPDATE usuarios SET nombre_completo = ?, email = ?, password = ? WHERE id = ?";
-        params = [nombre, email, password, id];
-    }
-
-    try {
-        await db.query(sql, params);
-        res.json({ message: "Administrador actualizado" });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error al actualizar administrador" });
-    }
+  const [result] = await db
+    .query(`UPDATE usuarios SET ${campos.join(", ")} WHERE id = ? AND rol = 'admin'`, [
+      ...params,
+      req.params.id,
+    ])
+    .catch(traducirDuplicado);
+  if (result.affectedRows === 0) throw new HttpError(404, "Administrador no encontrado");
+  res.json({ message: "Administrador actualizado" });
 };
 
+// Como nadie puede eliminarse a sí mismo, siempre queda al menos un administrador.
 exports.eliminarAdmin = async (req, res) => {
-    const { id } = req.params;
-    const sql = "DELETE FROM usuarios WHERE id = ? AND rol = 'admin'";
+  if (Number(req.params.id) === req.usuario.id) {
+    throw new HttpError(400, "No puedes eliminar tu propia cuenta");
+  }
 
-    try {
-        await db.query(sql, [id]);
-        res.json({ message: "Administrador eliminado" });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Error al eliminar administrador" });
+  try {
+    const [result] = await db.query("DELETE FROM usuarios WHERE id = ? AND rol = 'admin'", [
+      req.params.id,
+    ]);
+    if (result.affectedRows === 0) throw new HttpError(404, "Administrador no encontrado");
+  } catch (err) {
+    if (err.code === "ER_ROW_IS_REFERENCED_2") {
+      throw new HttpError(
+        409,
+        "No se puede eliminar este administrador porque tiene proyectos, favoritos o donaciones asociadas"
+      );
     }
+    throw err;
+  }
+  res.json({ message: "Administrador eliminado" });
 };

@@ -1,21 +1,22 @@
-version: "3.8"
-
 networks:
   app-network:
     driver: bridge
 
-services:
+volumes:
+  mysql-data:
 
+services:
   mysql:
     image: mysql:8.0
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: sumatecrowfunding 
+      MYSQL_DATABASE: sumatecrowfunding
     ports:
       - "3307:3306"
     volumes:
       - ./db:/docker-entrypoint-initdb.d
+      - mysql-data:/var/lib/mysql
     networks:
       - app-network
     healthcheck:
@@ -28,10 +29,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    command: npm run dev
     ports:
       - "3000:3000"
     environment:
-      - DB_HOST=mysql      
+      - DB_HOST=mysql
       - DB_USER=root
       - DB_PASS=root
       - DB_NAME=sumatecrowfunding
@@ -39,8 +41,14 @@ services:
       - NODE_ENV=development
       - PORT=3000
       - GATEWAY_URL=http://gateway:3000
+      - APP_URL=${APP_URL:-http://localhost:3000}
+      # Los valores por defecto son públicos: sirven solo para desarrollo local.
+      # Para usar otros, copiar .env.example a .env.
+      - JWT_SECRET=${JWT_SECRET:-solo-desarrollo-jwt-cambiar-en-produccion}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-solo-desarrollo-webhook-cambiar-en-produccion}
     volumes:
-      - ./files:/app/uploads
+      - ./src:/app
+      - /app/node_modules
     networks:
       - app-network
     depends_on:
@@ -49,20 +57,24 @@ services:
 
   gateway:
     build:
-      context: ./gateway  
+      context: ./gateway
       dockerfile: Dockerfile
+    command: npx nodemon -L src/index.js
     ports:
-      - "3001:3000"      
+      - "3001:3000"
     environment:
       - PORT=3000
-      - DB_HOST=mysql      
+      - DB_HOST=mysql
+      - DB_PORT=3306
       - DB_USER=root
       - DB_PASSWORD=root
-      - DB_NAME=gateway 
-      
-      - PUBLIC_URL=https://lgkrwbx5-3001.brs.devtunnels.ms/
-      
+      - DB_NAME=gateway
+      - PUBLIC_URL=http://localhost:3001/
       - CONFIRMATION_HOOK_ENDPOINT=http://app:3000/api/pagos/webhook
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-solo-desarrollo-webhook-cambiar-en-produccion}
+    volumes:
+      - ./gateway:/app
+      - /app/node_modules
     networks:
       - app-network
     depends_on:

@@ -3,38 +3,100 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="css/login-css/login-style.css" />
-    <link
-      rel="icon"
-      href="img/logos/sumateLogox3125.png"
-      type="icon"
-    />
-    <title>Login - Sumate</title>
+    <link rel="icon" href="img/logos/sumateLogo500x500.png" type="image/png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <title>Iniciar Sesión | Súmate</title>
   </head>
-  <body>
-    <form class="login-form" id="formLogin">
-      <img
-        src="img/logos/sumateLogox3125.png"
-        alt="logo Sumate"
-        class="logo-sumate"
-      />
-      <h1 class="login-title">Inicia Sesión</h1>
-      
-      <input type="email" id="email" placeholder="Correo Electrónico" />
-      <small id="errorEmail"></small> <input
-        type="password"
-        id="password"
-        placeholder="Contraseña"
-      />
-      <small id="errorPassword"></small> <button type="submit">Acceder</button>
-      
-      <div id="mensajeGlobal"></div>
+  <body class="auth-body">
+    <div class="auth-layout">
+      <!-- Panel visual izquierdo -->
+      <aside class="auth-aside">
+        <a href="index.html" class="aside-brand">
+          <span class="aside-logo-wrap">
+            <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+          </span>
+          <span class="aside-brand-name">Súmate</span>
+        </a>
 
-      <p class="message">
-        No tiene cuenta?<br />
-        <a href="register.html">Registrarse</a>
-      </p>
-    </form>
+        <div class="aside-copy">
+          <h2>Cada aporte suma para alcanzar la meta.</h2>
+          <p>
+            Inicia sesión para apoyar proyectos locales, guardar tus causas
+            favoritas y administrar tus propias campañas desde un solo lugar.
+          </p>
+        </div>
+
+        <p class="aside-footer">© 2026 Súmate Crowdfunding</p>
+      </aside>
+
+      <!-- Formulario -->
+      <main class="auth-main">
+        <div class="auth-topbar">
+          <a href="index.html" class="auth-back-link">Volver al inicio</a>
+          <a href="projects-lists.html" class="auth-back-link">Ver proyectos</a>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-header">
+            <a href="index.html" class="auth-logo-mobile">
+              <img src="img/logos/sumateLogo500x500.png" alt="Logo Súmate" />
+              <span>Súmate</span>
+            </a>
+            <h1 class="auth-title">Iniciar sesión</h1>
+            <p class="auth-subtitle">Ingresa tus datos para acceder a tu cuenta.</p>
+          </div>
+
+          <form class="auth-form" id="formLogin" novalidate>
+            <div class="form-group">
+              <label for="email" class="form-label">Correo electrónico</label>
+              <input
+                type="email"
+                id="email"
+                class="form-input"
+                placeholder="tu@correo.com"
+                autocomplete="email"
+                required
+              />
+              <small id="errorEmail" class="field-error"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="password" class="form-label">Contraseña</label>
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  class="form-input form-input--password"
+                  placeholder="Tu contraseña"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass-btn"
+                  data-toggle-password="password"
+                >
+                  Mostrar
+                </button>
+              </div>
+              <small id="errorPassword" class="field-error"></small>
+            </div>
+
+            <div id="mensajeGlobal" class="auth-alert" role="alert"></div>
+
+            <button type="submit" id="btnSubmit" class="btn-auth-submit">
+              Ingresar
+            </button>
+          </form>
+
+          <p class="auth-switch">
+            ¿Todavía no tienes cuenta?
+            <a href="register.html">Regístrate</a>
+          </p>
+        </div>
+      </main>
+    </div>
 
     <script src="js/login.js"></script>
   </body>

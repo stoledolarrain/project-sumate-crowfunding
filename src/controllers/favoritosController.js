@@ -1,62 +1,45 @@
 const db = require("../dbConnection/connection");
+const HttpError = require("../utils/HttpError");
 
 exports.toggleFavorito = async (req, res) => {
-  const { usuario_id, proyecto_id } = req.body;
+  const { proyecto_id } = req.body || {};
+  if (!proyecto_id) throw new HttpError(400, "Faltan datos obligatorios");
 
-  try {
-    const checkSql =
-      "SELECT * FROM favoritos WHERE usuario_id = ? AND proyecto_id = ?";
-    const [results] = await db.query(checkSql, [usuario_id, proyecto_id]);
-
-    if (results.length > 0) {
-      const deleteSql = "DELETE FROM favoritos WHERE id = ?";
-      await db.query(deleteSql, [results[0].id]);
-      res.json({ message: "Eliminado de favoritos", esFavorito: false });
-    } else {
-      const insertSql =
-        "INSERT INTO favoritos (usuario_id, proyecto_id) VALUES (?, ?)";
-      await db.query(insertSql, [usuario_id, proyecto_id]);
-      res.json({ message: "Agregado a favoritos", esFavorito: true });
-    }
-  } catch (err) {
-    console.error(err);
-    res
-      .status(500)
-      .json({ message: "Error al procesar favorito", error: err.message });
+  const [eliminado] = await db.query(
+    "DELETE FROM favoritos WHERE usuario_id = ? AND proyecto_id = ?",
+    [req.usuario.id, proyecto_id]
+  );
+  if (eliminado.affectedRows > 0) {
+    return res.json({ message: "Eliminado de favoritos", esFavorito: false });
   }
+
+  const [agregado] = await db.query(
+    `INSERT INTO favoritos (usuario_id, proyecto_id)
+     SELECT ?, id FROM proyectos WHERE id = ? AND estado_aprobacion = 'publicado'`,
+    [req.usuario.id, proyecto_id]
+  );
+  if (agregado.affectedRows === 0) throw new HttpError(404, "Proyecto no encontrado");
+  res.json({ message: "Agregado a favoritos", esFavorito: true });
 };
 
 exports.verificarFavorito = async (req, res) => {
-  const { usuario_id, proyecto_id } = req.params;
-  const sql =
-    "SELECT * FROM favoritos WHERE usuario_id = ? AND proyecto_id = ?";
-
-  try {
-    const [results] = await db.query(sql, [usuario_id, proyecto_id]);
-    res.json({ esFavorito: results.length > 0 });
-  } catch (err) {
-    console.error(err);
-    res
-      .status(500)
-      .json({ message: "Error al verificar favorito", error: err.message });
-  }
+  const [results] = await db.query(
+    "SELECT id FROM favoritos WHERE usuario_id = ? AND proyecto_id = ?",
+    [req.usuario.id, req.params.proyecto_id]
+  );
+  res.json({ esFavorito: results.length > 0 });
 };
 
 exports.misFavoritos = async (req, res) => {
-  const { usuario_id } = req.params;
-  const sql = `
-        SELECT p.* FROM proyectos p
-        JOIN favoritos f ON p.id = f.proyecto_id
-        WHERE f.usuario_id = ?
-    `;
-
-  try {
-    const [results] = await db.query(sql, [usuario_id]);
-    res.json(results);
-  } catch (err) {
-    console.error(err);
-    res
-      .status(500)
-      .json({ message: "Error al listar favoritos", error: err.message });
-  }
+  const [results] = await db.query(
+    `SELECT p.*, u.nombre_completo AS autor, c.nombre AS categoria
+     FROM favoritos f
+     JOIN proyectos p ON p.id = f.proyecto_id
+     JOIN usuarios u ON p.usuario_id = u.id
+     LEFT JOIN categorias c ON p.categoria_id = c.id
+     WHERE f.usuario_id = ? AND p.estado_aprobacion = 'publicado'
+     ORDER BY f.fecha_guardado DESC`,
+    [req.usuario.id]
+  );
+  res.json(results.map(({ observaciones_admin, ...proyecto }) => proyecto));
 };

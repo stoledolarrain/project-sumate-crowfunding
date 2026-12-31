@@ -1,7 +1,10 @@
-
-const db = require("../dbConnection/connection");
+const crypto = require("crypto");
 const nodemailer = require("nodemailer");
-const { v4: uuidv4 } = require("uuid");
+const db = require("../dbConnection/connection");
+const HttpError = require("../utils/HttpError");
+const { hashPassword, compararPassword, errorPassword } = require("../utils/password");
+const { iniciarSesion, cerrarSesion } = require("../middlewares/auth");
+const { APP_URL } = require("../config/env");
 
 let transporter;
 async function initNodemailer() {
@@ -20,117 +23,130 @@ async function initNodemailer() {
 initNodemailer();
 
 exports.register = async (req, res) => {
-  const { nombre, email, password } = req.body;
+  const { nombre, email, password } = req.body || {};
 
   if (!nombre || !email || !password) {
-    return res
-      .status(400)
-      .json({ message: "Todos los campos son obligatorios" });
+    throw new HttpError(400, "Todos los campos son obligatorios");
   }
-  const codigo = Math.floor(10000 + Math.random() * 90000);
-  const sql =
-    "INSERT INTO usuarios (nombre_completo, email, password, rol, es_valido, codigo_validacion) VALUES (?, ?, ?, ?, 0, ?)";
+  const error = errorPassword(password);
+  if (error) throw new HttpError(400, error);
+
+  const codigo = crypto.randomBytes(24).toString("hex");
 
   try {
-    const [result] = await db.query(sql, [
-      nombre,
-      email,
-      password,
-      "usuario",
-      codigo,
-    ]);
+    await db.query(
+      "INSERT INTO usuarios (nombre_completo, email, password, rol, es_valido, codigo_validacion) VALUES (?, ?, ?, 'usuario', 0, ?)",
+      [nombre, email, await hashPassword(password), codigo]
+    );
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") throw new HttpError(400, "El correo ya está registrado");
+    throw err;
+  }
 
-    let previewUrl = "#";
-
-    if (transporter) {
-      let info = await transporter.sendMail({
+  let previewUrl = "#";
+  if (transporter) {
+    try {
+      const info = await transporter.sendMail({
         from: "<no-reply@crowdfundingsumate.com>",
         to: email,
         subject: "Activa tu cuenta",
-        html: `<a href="http://localhost:3000/api/auth/activar/${codigo}">ACTIVAR MI CUENTA</a>`,
+        html: `<a href="${APP_URL}/api/auth/activar/${codigo}">ACTIVAR MI CUENTA</a>`,
       });
-
       previewUrl = nodemailer.getTestMessageUrl(info);
       console.log("CORREO ENVIADO: %s", previewUrl);
+    } catch (err) {
+      // La cuenta ya se creó: que falle el correo no debe anular el registro.
+      console.error("Error enviando correo de activación:", err.message);
     }
-
-    res.json({
-      message: "Registro exitoso. Revisa la consola o este link.",
-      emailPreview: previewUrl,
-    });
-  } catch (err) {
-    console.error(err);
-    if (err.code === "ER_DUP_ENTRY") {
-      return res.status(400).json({ message: "El correo ya está registrado" });
-    }
-    return res
-      .status(500)
-      .json({ message: "Error al registrar usuario", error: err.message });
   }
-};
 
+  res.json({
+    message: "Registro exitoso. Revisa la consola o este link.",
+    emailPreview: previewUrl,
+  });
+};
 
 exports.activar = async (req, res) => {
-  const { codigo } = req.params;
-  const sql = "UPDATE usuarios SET es_valido = 1 WHERE codigo_validacion = ?";
+  // El código se borra al usarlo: cada enlace sirve una sola vez.
+  const [result] = await db.query(
+    "UPDATE usuarios SET es_valido = 1, codigo_validacion = NULL WHERE codigo_validacion = ?",
+    [req.params.codigo]
+  );
 
-  try {
-    const [result] = await db.query(sql, [codigo]);
+  const exito = result.affectedRows > 0;
+  const titulo = exito ? "Cuenta activada" : "Enlace inválido o expirado";
+  const mensaje = exito
+    ? "Tu cuenta fue verificada correctamente. Ya puedes iniciar sesión y usar todas las funciones de Súmate."
+    : "No pudimos validar este enlace. Es posible que la cuenta ya esté activa o que el código no sea válido.";
 
-    if (result.affectedRows === 0) {
-      return res.send("<h1>Código inválido o cuenta ya activada</h1>");
-    }
-
-    res.send(`<div style="text-align: center; margin-top: 50px; font-family: Arial;">
-                <h1 style="color: orange;">¡Cuenta Activada Exitosamente!</h1>
-                <p>Ya puedes cerrar esta ventana e iniciar sesión en la aplicación.</p>
-                <a href="http://localhost:3000/login.html">Ir al Login</a>
-            </div>`);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error");
-  }
+  res.status(exito ? 200 : 400).send(`<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${titulo} | Súmate</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+      body { justify-content: center; align-items: center; padding: 20px; }
+      .act-card {
+        width: 100%; max-width: 440px; background: #fff; border: 1px solid #ece3db;
+        border-radius: 20px; padding: 36px 28px; text-align: center;
+        box-shadow: 0 14px 32px rgba(31, 25, 22, 0.08);
+      }
+      .act-logo { width: 52px; height: 52px; margin: 0 auto 16px; object-fit: contain; }
+      .act-title { font-size: 1.5rem; font-weight: 800; color: ${exito ? "#146c46" : "#b42b20"}; margin-bottom: 10px; }
+      .act-msg { font-size: 0.95rem; color: #5c524c; line-height: 1.6; margin-bottom: 24px; }
+      .act-btn {
+        display: inline-flex; justify-content: center; align-items: center; width: 100%;
+        min-height: 48px; border-radius: 10px; text-decoration: none; font-weight: 700;
+        background: linear-gradient(135deg, #c84304 0%, #f47f11 100%); color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="act-card">
+      <img src="/img/logos/sumateLogo500x500.png" alt="Logo Súmate" class="act-logo" />
+      <h1 class="act-title">${titulo}</h1>
+      <p class="act-msg">${mensaje}</p>
+      <a href="/login.html" class="act-btn">Ir a iniciar sesión</a>
+    </main>
+  </body>
+</html>`);
 };
 
-
-
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
-  const sql = "SELECT * FROM usuarios WHERE email = ? AND password = ?";
-
-  try {
-    const [results] = await db.query(sql, [email, password]);
-
-    if (results.length === 0) {
-      return res
-        .status(401)
-        .json({ message: "Correo o contraseña incorrectos" });
-    }
-
-    const usuario = results[0];
-
-    if (usuario.es_valido === 0) {
-      return res.status(403).json({
-        message:
-          "Tu cuenta no está activa. Por favor revisa tu correo para validarla.",
-      });
-    }
-
-
-    res.json({
-      message: "Login exitoso",
-      usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre_completo,
-        email: usuario.email,
-        rol: usuario.rol,
-      },
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      message: "Error en el servidor al intentar login",
-      error: err.message,
-    });
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string") {
+    throw new HttpError(400, "Ingresa tu correo y contraseña");
   }
+
+  const [usuarios] = await db.query("SELECT * FROM usuarios WHERE email = ?", [email]);
+  const usuario = usuarios[0];
+  const coincide = await compararPassword(password, usuario?.password);
+
+  if (!usuario || !coincide) {
+    throw new HttpError(401, "Correo o contraseña incorrectos");
+  }
+  if (!usuario.es_valido) {
+    throw new HttpError(
+      403,
+      "Tu cuenta no está activa. Por favor revisa tu correo para validarla."
+    );
+  }
+
+  iniciarSesion(res, usuario);
+  res.json({
+    message: "Login exitoso",
+    usuario: {
+      id: usuario.id,
+      nombre: usuario.nombre_completo,
+      email: usuario.email,
+      rol: usuario.rol,
+    },
+  });
+};
+
+exports.logout = (req, res) => {
+  cerrarSesion(res);
+  res.json({ message: "Sesión cerrada" });
 };
