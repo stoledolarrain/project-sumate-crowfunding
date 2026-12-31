@@ -74,10 +74,18 @@ Si el proyecto ya se había ejecutado con una versión anterior, usar `docker co
 
 El proyecto funciona sin configuración adicional en un entorno local. Los secretos que trae por defecto son públicos, por lo que en cualquier otro caso se deben reemplazar: copiar `.env.example` a `.env` y completar `JWT_SECRET` y `WEBHOOK_SECRET` con valores aleatorios.
 
-### Detener el proyecto
+### Detener y volver a iniciar el proyecto
+
+Para detenerlo, conservando los datos registrados:
 
 ```bash
 docker compose down
+```
+
+Para volver a iniciarlo:
+
+```bash
+docker compose up -d
 ```
 
 Para eliminar también los datos y volver al estado inicial en el siguiente arranque:
